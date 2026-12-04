@@ -1,0 +1,349 @@
+{
+ "pid": 3150,
+ "code": "S1-PROTO-018",
+ "title": "报价单编辑原型：选房源、目录价带出与超权限折扣提示（全部虚构）",
+ "engine_rel": "pkg/engine.py",
+ "render_rel": "pkg/render.py",
+ "extras": "extras",
+ "csv": "line_expected.csv",
+ "coverage_csv": "coverage.csv",
+ "md": "quote_edit.md",
+ "id_col": "line_id",
+ "cols": [
+  "line_id",
+  "product",
+  "listing",
+  "qty",
+  "unit",
+  "term_months",
+  "catalog_yuan",
+  "discount_pct",
+  "expected_deal_yuan",
+  "expected_subtotal_yuan",
+  "over_permission",
+  "second_decimal_ok"
+ ],
+ "scale": "3 行明细 × 3 类折扣情形 / 明细表 9 列 / 费用汇总 5 项 / 付款方式 4 项 / 10 帧画板截图（含 4 种状态帧 + 超权限标黄 + 年付置灰正反对照）",
+ "intro": "本包为「报价单编辑原型」交付物：单文件 HTML（零外链、断网可开、内容服务端渲染）+ 10 帧真实浏览器截图（编辑页主视图、超权限标黄、年付置灰与可用正反对照、未选房源/房源锁定/价格规则缺失/保存失败四种状态、加载中、报错）+ 交互说明 Markdown + 验收判据表。金额一律以「分」存整数，展示统一转「元」保留两位小数（Decimal half-up，不碰 float）。全部数据为**虚构**。",
+ "coverage_title": "3 类折扣情形覆盖对照表",
+ "nondeterministic_note": "明细、目录价、折扣上限均为手写固定常量；金额用 Decimal 定点运算（不依赖浮点、不依赖系统 tzdata）；同一脚本在任何机器重跑产出字节级一致（已在 Windows 与 Ubuntu 两侧核对 sha256）",
+ "fiction": "房源编号、企业名、联系人与全部金额均为虚构；不出现客户名称；无真实个人信息或企业信息。",
+ "rules": [
+  "目录价由价格规则自动带出，不可手改",
+  "成交单价 = 目录价 × (1 − 折扣率)，整数分 half-up 四舍五入（不用 round()）",
+  "小计 = 成交单价 × 数量 × 租期月数",
+  "折扣上限按角色：招商顾问 5% / 招商主管 10% / 总经理 20%；超出则该行标黄 + 顶部「需审批：超出权限 N 个百分点」+ 按钮变「提交审批」",
+  "租期少于 12 个月时年付选项置灰",
+  "有效期默认 15 天；物业费率 8%；押金月数默认 2 个月",
+  "全部金额以分存整数，展示转元保留两位小数"
+ ],
+ "mutations": [
+  [
+   "M1 成交单价列名改成「成交价」",
+   "pkg/engine.py",
+   "\"目录价\", \"折扣率\", \"成交单价\", \"小计\"]",
+   "\"目录价\", \"折扣率\", \"成交价\", \"小计\"]"
+  ],
+  [
+   "M2 汇总项名「首期应付」改成「首期合计」",
+   "pkg/engine.py",
+   "SUMMARY_NAMES = [\"目录总价\", \"折扣总额\", \"物业费\", \"押金月数\", \"首期应付\"]",
+   "SUMMARY_NAMES = [\"目录总价\", \"折扣总额\", \"物业费\", \"押金月数\", \"首期合计\"]"
+  ],
+  [
+   "M3 金额不再保留两位小数（整数元）",
+   "pkg/engine.py",
+   "d = (Decimal(int(fen)) / Decimal(100)).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)",
+   "d = (Decimal(int(fen)) / Decimal(100)).quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP)"
+  ],
+  [
+   "M4 超权限行不再标黄",
+   "pkg/page.py",
+   "        cls = ' class=\"warn\"' if is_warn else \"\"",
+   "        cls = \"\""
+  ],
+  [
+   "M5 超权限时顶部不出现「需审批」提示",
+   "pkg/page.py",
+   "    if not over_bp_by_line:\n        return \"\"",
+   "    if True:\n        return \"\""
+  ],
+  [
+   "M6 needs_approval 恒为 False（按钮不变提交审批）",
+   "pkg/engine.py",
+   "needs_approval=over_any)",
+   "needs_approval=False)"
+  ],
+  [
+   "M7 折扣上限全部放宽到 100%",
+   "pkg/engine.py",
+   "ROLE_DISCOUNT_LIMIT_BP = {\"招商顾问\": 500, \"招商主管\": 1000, \"总经理\": 2000}",
+   "ROLE_DISCOUNT_LIMIT_BP = {\"招商顾问\": 10000, \"招商主管\": 10000, \"总经理\": 10000}"
+  ],
+  [
+   "M8 年付置灰阈值 12 改成 24 个月",
+   "pkg/engine.py",
+   "ANNUAL_MIN_MONTHS = 12",
+   "ANNUAL_MIN_MONTHS = 24"
+  ],
+  [
+   "M9 年付选项永不置灰",
+   "pkg/engine.py",
+   "    return int(term_months) < ANNUAL_MIN_MONTHS",
+   "    return False"
+  ],
+  [
+   "M10 保存失败帧的文案改成页面加载失败",
+   "pkg/page.py",
+   "\"savefail\": (\"保存失败\", \"网络异常：请求超时（虚构）。本次修改未落库，请重试。\",",
+   "\"savefail\": (\"页面加载失败\", \"网络异常：请求超时（虚构）。本次修改未落库，请重试。\","
+  ],
+  [
+   "M11 有效期默认 15 天改成 30 天",
+   "pkg/engine.py",
+   "VALID_DAYS = 15",
+   "VALID_DAYS = 30"
+  ],
+  [
+   "M12 PDF 预览改用固定客户名（与编辑区不同源）",
+   "pkg/page.py",
+   "% (H.esc(E.QUOTE_HEAD[\"enterprise\"]), H.esc(E.QUOTE_HEAD[\"contact\"]),",
+   "% (\"固定客户名\", H.esc(E.QUOTE_HEAD[\"contact\"]),"
+  ]
+ ],
+ "deliverables": [
+  [
+   "docs/index.html",
+   "单文件原型（零外链，断网双击可开，内容服务端渲染）"
+  ],
+  [
+   "docs/shots/",
+   "10 帧真实浏览器截图（1440 宽），含 4 种状态帧与超权限标黄"
+  ],
+  [
+   "docs/INTERACTION.md",
+   "交互说明：区块 / 7 个交互点 / 示例报价单 / 10 帧画板清单"
+  ],
+  [
+   "docs/VERIFICATION_MATRIX.md",
+   "验收判据表：正向判据 / 结构判据 / 12 处缺陷注入 / 阈值 / 处置 / 分体与集成边界"
+  ],
+  [
+   "docs/line_expected.csv",
+   "明细与金额期望值（3 行 12 列）"
+  ],
+  [
+   "docs/quote_edit.md",
+   "逐行明细说明（含公式还原）"
+  ],
+  [
+   "tools/verify.py",
+   "AC 断言器（21 条，失败即非零退出）"
+  ],
+  [
+   "tools/mutate.py",
+   "变异测试（12 处，每处必须先重跑 gen 再断言）"
+  ]
+ ],
+ "pages": [
+  {
+   "id": "main",
+   "title": "报价单编辑页主视图（3 行明细 + 汇总 5 项 + 付款方式 + 右侧 PDF 预览）",
+   "frame": "main"
+  },
+  {
+   "id": "over",
+   "title": "超权限折扣：第 2 行标黄 + 顶部「需审批」+ 按钮变「提交审批」",
+   "frame": "over"
+  },
+  {
+   "id": "annual6",
+   "title": "租期 6 个月：年付选项置灰",
+   "frame": "annual6"
+  },
+  {
+   "id": "annual12",
+   "title": "租期 12 个月：年付可用（正向对照）",
+   "frame": "annual12"
+  },
+  {
+   "id": "nolisting",
+   "title": "状态帧：未选房源空态",
+   "frame": "nolisting"
+  },
+  {
+   "id": "locked",
+   "title": "状态帧：房源已被他人锁定",
+   "frame": "locked"
+  },
+  {
+   "id": "nopricerule",
+   "title": "状态帧：价格规则缺失无法报价",
+   "frame": "nopricerule"
+  },
+  {
+   "id": "savefail",
+   "title": "状态帧：保存失败",
+   "frame": "savefail"
+  },
+  {
+   "id": "loading",
+   "title": "状态帧：加载中骨架屏",
+   "frame": "loading"
+  },
+  {
+   "id": "error",
+   "title": "状态帧：页面加载失败",
+   "frame": "error"
+  }
+ ],
+ "states": [
+  "nolisting",
+  "locked",
+  "nopricerule",
+  "savefail",
+  "loading",
+  "error"
+ ],
+ "shots": [
+  [
+   "docs/_frames/f_main.html",
+   "01_edit_main.png",
+   1440,
+   1500
+  ],
+  [
+   "docs/_frames/f_over.html",
+   "02_over_limit_warn.png",
+   1440,
+   1500
+  ],
+  [
+   "docs/_frames/f_annual6.html",
+   "03_annual_disabled.png",
+   1440,
+   1500
+  ],
+  [
+   "docs/_frames/f_annual12.html",
+   "04_annual_enabled.png",
+   1440,
+   1500
+  ],
+  [
+   "docs/_frames/f_nolisting.html",
+   "05_state_no_listing.png",
+   1440,
+   900
+  ],
+  [
+   "docs/_frames/f_locked.html",
+   "06_state_locked.png",
+   1440,
+   900
+  ],
+  [
+   "docs/_frames/f_nopricerule.html",
+   "07_state_no_rule.png",
+   1440,
+   900
+  ],
+  [
+   "docs/_frames/f_savefail.html",
+   "08_state_save_fail.png",
+   1440,
+   900
+  ],
+  [
+   "docs/_frames/f_loading.html",
+   "09_state_loading.png",
+   1440,
+   700
+  ],
+  [
+   "docs/_frames/f_error.html",
+   "10_state_error.png",
+   1440,
+   700
+  ]
+ ],
+ "interactions": [
+  {
+   "id": "I1",
+   "trigger": "选择房源编号",
+   "effect": "目录价由价格规则自动带出，不可手改"
+  },
+  {
+   "id": "I2",
+   "trigger": "修改数量或租期月数",
+   "effect": "小计 = 成交单价 × 数量 × 租期月数；汇总 5 项与右侧 PDF 预览同步重算"
+  },
+  {
+   "id": "I3",
+   "trigger": "修改折扣率且超出本人权限",
+   "effect": "该行标黄 + 顶部出现「需审批：超出权限 N 个百分点」+ 保存按钮变「提交审批」"
+  },
+  {
+   "id": "I4",
+   "trigger": "把折扣率改回权限内",
+   "effect": "标黄与提示同时消失，按钮恢复「保存」"
+  },
+  {
+   "id": "I5",
+   "trigger": "租期改到少于 12 个月",
+   "effect": "年付选项置灰，其余三种付款方式不受影响"
+  },
+  {
+   "id": "I6",
+   "trigger": "表尾新增行 / 行尾删除",
+   "effect": "明细行增减，汇总与预览同步重算"
+  },
+  {
+   "id": "I7",
+   "trigger": "保存失败",
+   "effect": "顶部出现保存失败提示，本次修改未落库，提供重试入口"
+  }
+ ],
+ "acs": [
+  [
+   "AC1",
+   "明细表 9 列与费用汇总 5 项名称与本单一致，金额保留两位小数",
+   "从生成出来的 docs/_frames/f_main.html 用正则切出表头 th 与 data-sums 属性，断言两个名称集合逐字等于工单原文的 9 列与 5 项（多一个少一个都失败）；再取页面全部金额单元格，断言每个匹配 ^\\d+\\.\\d{2}$，并用整数分反算（half-up）与页面值逐条比对，证明两位小数不是补零凑出来的",
+   "python tools/verify.py   # 看 V01~V05",
+   [
+    "[PASS] [AC1]",
+    "[FAIL] [AC1]"
+   ]
+  ],
+  [
+   "AC2",
+   "输入超权限折扣后该行标黄、顶部出现「需审批」提示、按钮变为「提交审批」（附录屏）",
+   "把第 2 行折扣率改成 15%（超出招商主管 10% 上限 5 个百分点）渲染 over 帧，断言三条同时成立：① 该行 tr 带 class=warn 且 data-warn=1，且标黄行恰为 L2 一行；② 顶部 banner 文本含「需审批」「超出权限」「个百分点」；③ data-save-label 为「提交审批」。反向对照：main 帧里 data-warn=1 的行数为 0、无 banner、按钮为「保存」，防一刀切",
+   "python tools/verify.py   # 看 V06~V09 + V20 截图",
+   [
+    "[PASS] [AC2]",
+    "[FAIL] [AC2]"
+   ]
+  ],
+  [
+   "AC3",
+   "租期少于 12 个月时年付选项置灰（截图）",
+   "annual6 帧（租期 6 个月）断言年付 span 的 class 含 dis 且带 disabled=\"disabled\"；annual12 帧（租期 12 个月）断言年付 class 不含 dis 且无 disabled —— 一正一反，防止「永远置灰」也能过。截图 03_annual_disabled.png 与 04_annual_enabled.png 同时存在",
+   "python tools/verify.py   # 看 V10~V11 + V21 截图",
+   [
+    "[PASS] [AC3]",
+    "[FAIL] [AC3]"
+   ]
+  ],
+  [
+   "AC4",
+   "未选房源、房源被锁定、价格规则缺失、保存失败 4 种状态各有一帧画板",
+   "断言 docs/_frames 下 f_nolisting / f_locked / f_nopricerule / f_savefail 四个文件均存在；再逐帧断言各含专属文案（未选房源 / 房源已被他人锁定 / 价格规则缺失，无法报价 / 保存失败）。四类缺一即失败，不接受「有几帧算几帧」",
+   "python tools/verify.py   # 看 V12~V13；也可直接 ls docs/shots",
+   [
+    "[PASS] [AC4]",
+    "[FAIL] [AC4]"
+   ]
+  ]
+ ]
+}

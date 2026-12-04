@@ -1,0 +1,4 @@
+category_id,category,example_ids
+K1,正常折扣行,L1 L2
+K2,超出本人权限的折扣行,
+K3,按小时计价的会议室行,L3

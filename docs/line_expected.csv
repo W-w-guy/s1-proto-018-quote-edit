@@ -1,0 +1,4 @@
+line_id,product,listing,qty,unit,term_months,catalog_yuan,discount_pct,expected_deal_yuan,expected_subtotal_yuan,over_permission,second_decimal_ok
+L1,开放工位,A-1203,6,工位·月,12,1800.00,3.00%,1746.00,125712.00,否,是
+L2,独立办公室,C-1502,80,平方米·月,24,320.00,8.00%,294.40,565248.00,否,是
+L3,会议室套餐,E-0301,40,小时,1,150.00,0.00%,150.00,6000.00,否,是

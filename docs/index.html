@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>报价单编辑 · main</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+background:#f5f6f8;color:#1f2329}
+.wrap{display:flex;gap:16px;padding:16px;align-items:flex-start}
+.main{flex:1;min-width:0}.side{width:420px;flex:none}
+.panel{background:#fff;border:1px solid #e5e6eb;border-radius:6px;padding:14px 16px;margin-bottom:12px}
+.panel h3{margin:0 0 10px;font-size:15px}
+.req::after{content:" *";color:#d54941}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.fld{flex:1;min-width:150px;margin-bottom:8px}
+.fld label{display:block;color:#646a73;font-size:12px;margin-bottom:3px}
+.fld .val{border:1px solid #d9dbe0;border-radius:4px;padding:6px 8px;background:#fafbfc}
+.fld .val.ro{background:#f2f3f5;color:#646a73}
+.fld .val.num{text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #e5e6eb;padding:7px 8px;text-align:left;vertical-align:middle}
+th{background:#f7f8fa;font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.warn td{background:#fff7e8}
+tr.warn td:first-child{border-left:3px solid #ed7b2f}
+.banner{background:#fff1e9;border:1px solid #ed7b2f;color:#b2551f;border-radius:4px;
+padding:8px 12px;margin-bottom:12px;font-weight:600}
+.banner.info{background:#e8f3ff;border-color:#0052d9;color:#184b9e;font-weight:400}
+.btn{display:inline-block;border:1px solid #d9dbe0;background:#fff;border-radius:4px;
+padding:7px 16px;font-size:14px;cursor:pointer}
+.btn.pri{background:#0052d9;border-color:#0052d9;color:#fff}
+.btn.appr{background:#ed7b2f;border-color:#ed7b2f;color:#fff}
+.btn.dis,.opt.dis{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
+.opt{display:inline-block;border:1px solid #d9dbe0;border-radius:4px;padding:5px 14px;
+margin-right:8px;font-size:13px;background:#fff}
+.opt.on{background:#e8f3ff;border-color:#0052d9;color:#0052d9;font-weight:600}
+.hint{color:#8a8f99;font-size:12px}
+.sum td{font-variant-numeric:tabular-nums}.sum td:first-child{width:130px;color:#646a73}
+.sum tr.tot td{background:#f7f8fa;font-weight:700;font-size:15px}
+.state{background:#fff;border:1px dashed #d9dbe0;border-radius:6px;padding:38px 20px;text-align:center}
+.state .big{font-size:30px;margin-bottom:8px}
+.badge{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;
+background:#fff1e9;color:#b2551f;border:1px solid #ed7b2f;margin-left:6px}
+.pdf{background:#fff;border:1px solid #d9dbe0;border-radius:4px;padding:18px;font-size:12px}
+.pdf h4{margin:0 0 10px;font-size:15px;text-align:center;letter-spacing:2px}
+.pdf .kv{color:#646a73}.pdf table{font-size:11px}
+.pdf th,.pdf td{padding:4px 6px}
+.frames{display:flex;flex-wrap:wrap;gap:12px;padding:16px}
+.frame{background:#fff;border:1px solid #e5e6eb;border-radius:6px;padding:10px;
+width:calc(50% - 6px)}
+.frame h4{margin:0 0 8px;font-size:13px;color:#0052d9}
+.frame .mini{transform-origin:top left}
+.tag{font-size:11px;color:#8a8f99}
+
+</style></head>
+<body>
+<div class="wrap"><div class="main"><div class="panel"><h3>报价单 Q-2026-0611 <span class="tag">SL-QUOTE-EDIT · /sales/quotes/Q-2026-0611/edit</span></h3><div class="row"><div class="fld"><label>关联线索</label><div class="val ro">L-2026-0233</div></div><div class="fld"><label>企业名称</label><div class="val ro">虚构示例科技有限公司（甲方）</div></div><div class="fld"><label>联系人</label><div class="val ro">李示例</div></div><div class="fld"><label>负责销售</label><div class="val ro">招商主管甲</div></div></div><div class="hint">客户信息区从线索带入，不可编辑。</div></div><div class="panel"><h3>报价明细</h3><table class="tbl" data-colcount="9" data-cols="空间产品类型|房源编号|数量|计价单位|租期月数|目录价|折扣率|成交单价|小计"><thead><tr><th>空间产品类型</th><th>房源编号</th><th class="num">数量</th><th>计价单位</th><th class="num">租期月数</th><th class="num">目录价</th><th class="num">折扣率</th><th class="num">成交单价</th><th class="num">小计</th></tr></thead><tbody><tr data-line="L1" data-warn="0"><td>开放工位</td><td>A-1203</td><td class="num">6</td><td>工位·月</td><td class="num">12</td><td class="num">1800.00</td><td class="num">3.00%</td><td class="num">1746.00</td><td class="num">125712.00</td></tr><tr data-line="L2" data-warn="0"><td>独立办公室</td><td>C-1502</td><td class="num">80</td><td>平方米·月</td><td class="num">24</td><td class="num">320.00</td><td class="num">8.00%</td><td class="num">294.40</td><td class="num">565248.00</td></tr><tr data-line="L3" data-warn="0"><td>会议室套餐</td><td>E-0301</td><td class="num">40</td><td>小时</td><td class="num">1</td><td class="num">150.00</td><td class="num">0.00%</td><td class="num">150.00</td><td class="num">6000.00</td></tr></tbody></table><div class="hint">目录价由价格规则自动带出，不可手改；每行可删除，表尾可新增行。</div></div><div class="panel"><h3>费用汇总</h3><table class="sum" data-sumcount="5" data-sums="目录总价|折扣总额|物业费|押金月数|首期应付"><tr data-sum="目录总价"><td>目录总价</td><td class="num">750000.00</td></tr><tr data-sum="折扣总额"><td>折扣总额</td><td class="num">53040.00</td></tr><tr data-sum="物业费"><td>物业费</td><td class="num">55756.80</td></tr><tr data-sum="押金月数"><td>押金月数</td><td class="num">2 个月</td></tr><tr data-sum="首期应付"><td>首期应付</td><td class="num">868876.80</td></tr></table></div><div class="panel"><h3>付款方式与有效期</h3><div class="fld"><label>付款方式</label><span class="opt on" data-pay="月付" aria-disabled="false">月付</span><span class="opt" data-pay="季付" aria-disabled="false">季付</span><span class="opt" data-pay="半年付" aria-disabled="false">半年付</span><span class="opt" data-pay="年付" aria-disabled="false">年付</span></div><div class="row"><div class="fld"><label>租期月数</label><div class="val">12 个月</div></div><div class="fld"><label>有效期</label><div class="val">15 天（默认）</div></div></div><div class="hint" data-annual-rule="1">租期少于 12 个月时年付选项置灰。</div></div><div class="panel"><h3>备注</h3><div class="fld"><div class="val ro">本报价单为虚构示例，金额与房源均非真实数据；折扣超出本人权限时需提交审批。</div></div></div><div class="panel" data-actions="1"><span class="btn pri" data-save-label="保存">保存</span><span class="btn" data-save-label="取消">取消</span></div></div><div class="side"><div class="panel"><h3>右侧实时预览（PDF 版式）</h3><div class="pdf" data-pdf="1"><h4>报 价 单</h4><div class="kv">客户：虚构示例科技有限公司（甲方） ｜ 联系人：李示例 ｜ 有效期：15 天</div><table><thead><tr><th>产品</th><th>房源</th><th>数量</th><th>单位</th><th>租期</th><th>成交单价</th><th>小计</th></tr></thead><tbody><tr><td>开放工位</td><td>A-1203</td><td class="num">6</td><td>工位·月</td><td class="num">12</td><td class="num">1746.00</td><td class="num">125712.00</td></tr><tr><td>独立办公室</td><td>C-1502</td><td class="num">80</td><td>平方米·月</td><td class="num">24</td><td class="num">294.40</td><td class="num">565248.00</td></tr><tr><td>会议室套餐</td><td>E-0301</td><td class="num">40</td><td>小时</td><td class="num">1</td><td class="num">150.00</td><td class="num">6000.00</td></tr><tr><td colspan="6">首期应付</td><td class="num">868876.80</td></tr></tbody></table><div class="kv" style="margin-top:8px">目录总价 750000.00 ／ 折扣总额 53040.00 ／ 物业费 55756.80 ／ 押金 2 个月</div></div></div></div></div>
+<script>window.__DATA__ = {"frame":"main","needs_approval":false};</script>
+<script>
+
+</script>
+</body></html>
