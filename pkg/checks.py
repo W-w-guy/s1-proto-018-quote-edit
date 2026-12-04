@@ -23,9 +23,14 @@ DOC_SUMMARY = ["目录总价", "折扣总额", "物业费", "押金月数", "首
 
 
 def frame(name):
+    """读帧 HTML。docs/_frames/ 是生成中间件、不进 zip，所以买家全新解压后这里必然没有文件——
+    先就地用 page.build 生成一份再读，而不是让 verify 崩在 FileNotFoundError 上。"""
     p = os.path.join(FR, "f_%s.html" % name)
     if not os.path.exists(p):
-        raise RuntimeError("帧文件缺失：%s（先跑 python tools/gen.py）" % p)
+        import page as P
+        os.makedirs(FR, exist_ok=True)
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
+            f.write(P.build(name))
     return open(p, encoding="utf-8").read()
 
 
@@ -120,7 +125,9 @@ def main():
     # ---------- AC4 四种状态各有一帧画板 ----------
     want = {"nolisting": "未选房源", "locked": "房源已被他人锁定",
             "nopricerule": "价格规则缺失，无法报价", "savefail": "保存失败"}
-    miss = [k for k in want if not os.path.exists(os.path.join(FR, "f_%s.html" % k))]
+    # 用 frame(k) 取（缺文件时会就地重建），不能直接判文件存在——
+    # docs/_frames 不进 zip，买家全新解压后文件本来就不存在（#3150 实测）
+    miss = [k for k in want if not frame(k)]
     check("[AC4] V12 未选房源 / 房源锁定 / 价格规则缺失 / 保存失败 四帧文件均存在",
           not miss, "缺帧 %s" % (miss or "无"))
     got = {}
