@@ -1,62 +1,180 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>报价单编辑 · main</title>
+<title>报价单编辑原型 · 报价单编辑</title>
 <style>
-
-*{box-sizing:border-box}body{margin:0;font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
-background:#f5f6f8;color:#1f2329}
-.wrap{display:flex;gap:16px;padding:16px;align-items:flex-start}
-.main{flex:1;min-width:0}.side{width:420px;flex:none}
-.panel{background:#fff;border:1px solid #e5e6eb;border-radius:6px;padding:14px 16px;margin-bottom:12px}
-.panel h3{margin:0 0 10px;font-size:15px}
-.req::after{content:" *";color:#d54941}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-.fld{flex:1;min-width:150px;margin-bottom:8px}
-.fld label{display:block;color:#646a73;font-size:12px;margin-bottom:3px}
-.fld .val{border:1px solid #d9dbe0;border-radius:4px;padding:6px 8px;background:#fafbfc}
-.fld .val.ro{background:#f2f3f5;color:#646a73}
-.fld .val.num{text-align:right;font-variant-numeric:tabular-nums}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{border:1px solid #e5e6eb;padding:7px 8px;text-align:left;vertical-align:middle}
-th{background:#f7f8fa;font-weight:600;white-space:nowrap}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-tr.warn td{background:#fff7e8}
-tr.warn td:first-child{border-left:3px solid #ed7b2f}
-.banner{background:#fff1e9;border:1px solid #ed7b2f;color:#b2551f;border-radius:4px;
-padding:8px 12px;margin-bottom:12px;font-weight:600}
-.banner.info{background:#e8f3ff;border-color:#0052d9;color:#184b9e;font-weight:400}
-.btn{display:inline-block;border:1px solid #d9dbe0;background:#fff;border-radius:4px;
-padding:7px 16px;font-size:14px;cursor:pointer}
-.btn.pri{background:#0052d9;border-color:#0052d9;color:#fff}
-.btn.appr{background:#ed7b2f;border-color:#ed7b2f;color:#fff}
-.btn.dis,.opt.dis{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
-.opt{display:inline-block;border:1px solid #d9dbe0;border-radius:4px;padding:5px 14px;
-margin-right:8px;font-size:13px;background:#fff}
-.opt.on{background:#e8f3ff;border-color:#0052d9;color:#0052d9;font-weight:600}
-.hint{color:#8a8f99;font-size:12px}
-.sum td{font-variant-numeric:tabular-nums}.sum td:first-child{width:130px;color:#646a73}
-.sum tr.tot td{background:#f7f8fa;font-weight:700;font-size:15px}
-.state{background:#fff;border:1px dashed #d9dbe0;border-radius:6px;padding:38px 20px;text-align:center}
-.state .big{font-size:30px;margin-bottom:8px}
-.badge{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;
-background:#fff1e9;color:#b2551f;border:1px solid #ed7b2f;margin-left:6px}
-.pdf{background:#fff;border:1px solid #d9dbe0;border-radius:4px;padding:18px;font-size:12px}
-.pdf h4{margin:0 0 10px;font-size:15px;text-align:center;letter-spacing:2px}
-.pdf .kv{color:#646a73}.pdf table{font-size:11px}
-.pdf th,.pdf td{padding:4px 6px}
-.frames{display:flex;flex-wrap:wrap;gap:12px;padding:16px}
-.frame{background:#fff;border:1px solid #e5e6eb;border-radius:6px;padding:10px;
-width:calc(50% - 6px)}
-.frame h4{margin:0 0 8px;font-size:13px;color:#0052d9}
-.frame .mini{transform-origin:top left}
-.tag{font-size:11px;color:#8a8f99}
-
+*{box-sizing:border-box}body{margin:0;background:#0f172a;color:#e2e8f0;
+font:13px/1.6 -apple-system,"Segoe UI","Noto Sans CJK SC",sans-serif}
+.wrap{max-width:1440px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:17px;margin:0 0 2px}.sub{color:#94a3b8;font-size:12px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.panel{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:12px}
+.ph{font-weight:600;font-size:13px;border-bottom:1px solid #334155;padding-bottom:6px;margin-bottom:10px}
+label{display:block;color:#94a3b8;font-size:11px;margin-bottom:3px}
+input,select,textarea{width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;
+border-radius:6px;padding:5px 7px;font-size:12px}
+input[readonly]{background:#111827;color:#94a3b8}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid #334155;padding:6px 7px;text-align:left}
+th{color:#94a3b8;font-weight:500;background:#16213b}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.warn td{background:#78350f}tr.warn td:first-child{border-left:3px solid #f59e0b}
+.notice{border:1px solid #b45309;background:#451a03;border-radius:8px;padding:7px 10px;margin:8px 0}
+.btn{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:6px 13px;cursor:pointer;font-size:12px}
+.btn.warn{background:#b45309}.btn[disabled]{background:#334155;color:#64748b;cursor:not-allowed}
+.sum{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.sum .it{background:#16213b;border-radius:8px;padding:8px 10px}
+.sum .k{color:#94a3b8;font-size:11px}.sum .v{font-size:15px;font-variant-numeric:tabular-nums}
+.state{padding:36px;text-align:center;border:1px dashed #475569;border-radius:10px}
+.scode{color:#f87171;font-weight:600}
+.tag{background:#334155;border-radius:999px;padding:2px 9px;font-size:11px}
 </style></head>
-<body>
-<div class="wrap"><div class="main"><div class="panel"><h3>报价单 Q-2026-0611 <span class="tag">SL-QUOTE-EDIT · /sales/quotes/Q-2026-0611/edit</span></h3><div class="row"><div class="fld"><label>关联线索</label><div class="val ro">L-2026-0233</div></div><div class="fld"><label>企业名称</label><div class="val ro">虚构示例科技有限公司（甲方）</div></div><div class="fld"><label>联系人</label><div class="val ro">李示例</div></div><div class="fld"><label>负责销售</label><div class="val ro">招商主管甲</div></div></div><div class="hint">客户信息区从线索带入，不可编辑。</div></div><div class="panel"><h3>报价明细</h3><table class="tbl" data-colcount="9" data-cols="空间产品类型|房源编号|数量|计价单位|租期月数|目录价|折扣率|成交单价|小计"><thead><tr><th>空间产品类型</th><th>房源编号</th><th class="num">数量</th><th>计价单位</th><th class="num">租期月数</th><th class="num">目录价</th><th class="num">折扣率</th><th class="num">成交单价</th><th class="num">小计</th></tr></thead><tbody><tr data-line="L1" data-warn="0"><td>开放工位</td><td>A-1203</td><td class="num">6</td><td>工位·月</td><td class="num">12</td><td class="num">1800.00</td><td class="num">3.00%</td><td class="num">1746.00</td><td class="num">125712.00</td></tr><tr data-line="L2" data-warn="0"><td>独立办公室</td><td>C-1502</td><td class="num">80</td><td>平方米·月</td><td class="num">24</td><td class="num">320.00</td><td class="num">8.00%</td><td class="num">294.40</td><td class="num">565248.00</td></tr><tr data-line="L3" data-warn="0"><td>会议室套餐</td><td>E-0301</td><td class="num">40</td><td>小时</td><td class="num">1</td><td class="num">150.00</td><td class="num">0.00%</td><td class="num">150.00</td><td class="num">6000.00</td></tr></tbody></table><div class="hint">目录价由价格规则自动带出，不可手改；每行可删除，表尾可新增行。</div></div><div class="panel"><h3>费用汇总</h3><table class="sum" data-sumcount="5" data-sums="目录总价|折扣总额|物业费|押金月数|首期应付"><tr data-sum="目录总价"><td>目录总价</td><td class="num">750000.00</td></tr><tr data-sum="折扣总额"><td>折扣总额</td><td class="num">53040.00</td></tr><tr data-sum="物业费"><td>物业费</td><td class="num">55756.80</td></tr><tr data-sum="押金月数"><td>押金月数</td><td class="num">2 个月</td></tr><tr data-sum="首期应付"><td>首期应付</td><td class="num">868876.80</td></tr></table></div><div class="panel"><h3>付款方式与有效期</h3><div class="fld"><label>付款方式</label><span class="opt on" data-pay="月付" aria-disabled="false">月付</span><span class="opt" data-pay="季付" aria-disabled="false">季付</span><span class="opt" data-pay="半年付" aria-disabled="false">半年付</span><span class="opt" data-pay="年付" aria-disabled="false">年付</span></div><div class="row"><div class="fld"><label>租期月数</label><div class="val">12 个月</div></div><div class="fld"><label>有效期</label><div class="val">15 天（默认）</div></div></div><div class="hint" data-annual-rule="1">租期少于 12 个月时年付选项置灰。</div></div><div class="panel"><h3>备注</h3><div class="fld"><div class="val ro">本报价单为虚构示例，金额与房源均非真实数据；折扣超出本人权限时需提交审批。</div></div></div><div class="panel" data-actions="1"><span class="btn pri" data-save-label="保存">保存</span><span class="btn" data-save-label="取消">取消</span></div></div><div class="side"><div class="panel"><h3>右侧实时预览（PDF 版式）</h3><div class="pdf" data-pdf="1"><h4>报 价 单</h4><div class="kv">客户：虚构示例科技有限公司（甲方） ｜ 联系人：李示例 ｜ 有效期：15 天</div><table><thead><tr><th>产品</th><th>房源</th><th>数量</th><th>单位</th><th>租期</th><th>成交单价</th><th>小计</th></tr></thead><tbody><tr><td>开放工位</td><td>A-1203</td><td class="num">6</td><td>工位·月</td><td class="num">12</td><td class="num">1746.00</td><td class="num">125712.00</td></tr><tr><td>独立办公室</td><td>C-1502</td><td class="num">80</td><td>平方米·月</td><td class="num">24</td><td class="num">294.40</td><td class="num">565248.00</td></tr><tr><td>会议室套餐</td><td>E-0301</td><td class="num">40</td><td>小时</td><td class="num">1</td><td class="num">150.00</td><td class="num">6000.00</td></tr><tr><td colspan="6">首期应付</td><td class="num">868876.80</td></tr></tbody></table><div class="kv" style="margin-top:8px">目录总价 750000.00 ／ 折扣总额 53040.00 ／ 物业费 55756.80 ／ 押金 2 个月</div></div></div></div></div>
-<script>window.__DATA__ = {"frame":"main","needs_approval":false};</script>
-<script>
+<body data-cur-frame="edit">
+<div class="wrap">
+<h1>报价单编辑（SL-QUOTE-EDIT）</h1>
+<div class="sub">路径 /sales/quotes/{id}/edit ｜ 全部金额为虚构值 ｜ 示例空间一号站</div>
+<div class="bar">
+<span class="tag">画板索引</span>
+<select id="frameJump">
+<option value="edit" selected>edit</option>
+<option value="approval">approval</option>
+<option value="annual_disabled">annual_disabled</option>
+<option value="s_empty">s_empty</option>
+<option value="s_locked">s_locked</option>
+<option value="s_rule_missing">s_rule_missing</option>
+<option value="s_save_failed">s_save_failed</option>
+</select>
+<span class="sub">index.html?frame=xxx 或本下拉可直达任一帧（断网可用）</span>
+</div>
+<div class="panel"><div class="ph">客户信息（从线索带入，不可修改）</div><div class="cols"><div><label>关联线索</label><input readonly value="LEAD-DEMO-0007"></div><div><label>企业名称</label><input readonly value="示例数据服务有限公司"></div><div><label>联系人</label><input readonly value="张三（虚构）"></div><div><label>有效期（天）</label><input readonly id="validDays" value="15"></div></div></div>
+<div class="panel"><div class="ph">报价明细（可增删行）</div>
 
+<table id="tblQuote"><thead><tr>
+<th>空间产品类型</th>
+<th>房源编号</th>
+<th>数量</th>
+<th>计价单位</th>
+<th>租期月数</th>
+<th>目录价</th>
+<th>折扣率</th>
+<th>成交单价</th>
+<th>小计</th>
+</tr></thead><tbody>
+<tr data-row="0" data-listing="FANG-DEMO-001">
+<td>开放工位</td>
+<td>FANG-DEMO-001</td>
+<td class="num">4</td>
+<td class="num">工位·月</td>
+<td class="num">12</td>
+<td class="num">1200.00</td>
+<td class="num">8.0%</td>
+<td class="num">1104.00</td>
+<td class="num">52992.00</td>
+</tr>
+</tbody></table>
+<div class="bar"><button class="btn" data-action="增行">+ 增加一行</button><span class="sub">目录价由价格规则自动带出，不可手改</span></div>
+</div>
+<div class="panel"><div class="ph">费用汇总（金额以元显示，保留两位小数）</div>
+<div class="sum" id="sumBox">
+<div class="it"><div class="k">目录总价</div><div class="v" data-sum="目录总价">57600.00</div></div>
+<div class="it"><div class="k">折扣总额</div><div class="v" data-sum="折扣总额">4608.00</div></div>
+<div class="it"><div class="k">物业费</div><div class="v" data-sum="物业费">3456.00</div></div>
+<div class="it"><div class="k">押金月数</div><div class="v" data-sum="押金月数">2</div></div>
+<div class="it"><div class="k">首期应付</div><div class="v" data-sum="首期应付">66048.00</div></div>
+</div>
+</div>
+<div class="panel"><div class="ph">付款方式与备注</div><div class="cols">
+<div><label>付款方式</label><select id="payMode" data-months="12">
+<option value="月付">月付</option>
+<option value="季付">季付</option>
+<option value="半年付">半年付</option>
+<option value="年付">年付</option>
+</select></div>
+<div><label>租期月数</label><input id="months" value="12"></div>
+<div><label>备注</label><input id="remark" value="示例备注"></div>
+</div></div>
+<div class="bar"><button class="btn" id="btnSave" data-save-label="保存">保存</button><span class="sub" id="btnState" data-btn-label="保存"></span></div>
+<div class="panel"><div class="ph">右侧实时预览：报价单 PDF 版式</div><div class="sub" id="pdfPreview" data-pdf-preview="1">示例数据服务有限公司 ｜ 报价明细 1 行 ｜ 首期应付 66048.00 元</div></div>
+</div>
+<script>
+function fb(){ return /\/frames\//.test(location.pathname) ? '' : 'frames/'; }
+function goFrame(f){
+  if(!f || !/^[a-z0-9_]+$/.test(f)) return;
+  location.href = fb() + 'f_' + f + '.html';
+}
+(function(){
+  var m = /[?&]frame=([a-z0-9_]+)/i.exec(location.search || '');
+  if(m){ location.replace(fb() + 'f_' + m[1].toLowerCase() + '.html'); }
+})();
+var fj = document.getElementById('frameJump');
+if(fj){ fj.addEventListener('change', function(){ goFrame(fj.value); }); }
+
+// AC2：改折扣 → 超权限则该行标黄 + 顶部需审批 + 按钮变提交审批（真联动，不是静态）
+var OWN = 10.0;
+function relink(){
+  var inp = document.getElementById('discountInput');
+  var rows = document.querySelectorAll('#tblQuote tbody tr[data-row]');
+  var over = 0;
+  rows.forEach(function(tr){
+    var d = tr.getAttribute('data-discount');
+    if(d !== null && parseFloat(d) > OWN){ tr.classList.add('warn'); over = Math.max(over, parseFloat(d) - OWN); }
+    else { tr.classList.remove('warn'); }
+  });
+  var box = document.getElementById('approvalNotice');
+  var btn = document.getElementById('btnSave');
+  if(over > 0){
+    if(!box){
+      box = document.createElement('div');
+      box.id = 'approvalNotice'; box.setAttribute('data-approval','1'); box.className = 'notice';
+      var tb = document.getElementById('tblQuote');
+      tb.parentNode.insertBefore(box, tb);
+    }
+    box.textContent = '需审批：超出权限 ' + over.toFixed(1) + ' 个百分点';
+    document.body.setAttribute('data-need-approval', '1');
+    if(btn){ btn.textContent = '提交审批'; btn.classList.add('warn');
+             btn.setAttribute('data-save-label','提交审批');
+             document.getElementById('btnState').setAttribute('data-btn-label','提交审批'); }
+  } else {
+    if(box){ box.parentNode.removeChild(box); }
+    document.body.setAttribute('data-need-approval', '0');
+    if(btn){ btn.textContent = '保存'; btn.classList.remove('warn');
+             btn.setAttribute('data-save-label','保存');
+             document.getElementById('btnState').setAttribute('data-btn-label','保存'); }
+  }
+  document.body.setAttribute('data-over-pct', String(over));
+}
+// 折扣输入框（演示用：改它就会触发上面对账）
+var di = document.getElementById('discountInput');
+if(di){ di.addEventListener('input', function(){
+  var rows = document.querySelectorAll('#tblQuote tbody tr[data-row]');
+  rows.forEach(function(tr){ tr.setAttribute('data-discount', di.value); });
+  document.body.setAttribute('data-discount', di.value);
+  relink();
+}); }
+relink();
+
+// AC3：租期月数改变 → 年付选项置灰联动（不是只在某一帧写死 disabled）
+var mo = document.getElementById('months');
+if(mo){ mo.addEventListener('input', function(){
+  var n = parseInt(mo.value, 10) || 0;
+  var sel = document.getElementById('payMode');
+  var changed = false;
+  Array.prototype.forEach.call(sel.options, function(o){
+    if(o.value === '年付'){
+      var dis = n < 12;
+      o.disabled = dis;
+      if(dis && sel.value === '年付'){ sel.value = '月付'; changed = true; }
+    }
+  });
+  document.body.setAttribute('data-months', String(n));
+  document.body.setAttribute('data-annual-disabled', n < 12 ? '1' : '0');
+  var note = document.getElementById('annualNote');
+  if(n < 12 && !note){
+    note = document.createElement('div'); note.id = 'annualNote';
+    note.setAttribute('data-annual-disabled','1'); note.className = 'sub';
+    document.getElementById('payMode').parentNode.parentNode.appendChild(note);
+  }
+  if(note){ note.textContent = n < 12 ? ('租期 ' + n + ' 个月 < 12 个月，年付选项已置灰') : ''; }
+}); }
 </script>
 </body></html>

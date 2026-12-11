@@ -1,264 +1,291 @@
 # -*- coding: utf-8 -*-
-"""页面渲染：内容一律由 Python 服务端渲染进 HTML（不靠 JS 填充）。
+"""服务端渲染各帧（内容全进 DOM，JS 只做超权限联动与年付置灰）。
 
-这条是硬约束：JS 只做交互（切页签、增删行提示），正文与表格必须在不执行 JS 时
-就能被 grep 到——否则断网双击打开是空白，截图截到的也只是 JS 偶然跑通的结果。
+★ 每帧一个独立 HTML 落在 docs/frames/，index.html 用 ?frame= 真跳转。
 """
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 import engine as E
-from kitlib import html as H
 
-BASE_CSS = """
-*{box-sizing:border-box}body{margin:0;font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
-background:#f5f6f8;color:#1f2329}
-.wrap{display:flex;gap:16px;padding:16px;align-items:flex-start}
-.main{flex:1;min-width:0}.side{width:420px;flex:none}
-.panel{background:#fff;border:1px solid #e5e6eb;border-radius:6px;padding:14px 16px;margin-bottom:12px}
-.panel h3{margin:0 0 10px;font-size:15px}
-.req::after{content:" *";color:#d54941}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-.fld{flex:1;min-width:150px;margin-bottom:8px}
-.fld label{display:block;color:#646a73;font-size:12px;margin-bottom:3px}
-.fld .val{border:1px solid #d9dbe0;border-radius:4px;padding:6px 8px;background:#fafbfc}
-.fld .val.ro{background:#f2f3f5;color:#646a73}
-.fld .val.num{text-align:right;font-variant-numeric:tabular-nums}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{border:1px solid #e5e6eb;padding:7px 8px;text-align:left;vertical-align:middle}
-th{background:#f7f8fa;font-weight:600;white-space:nowrap}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-tr.warn td{background:#fff7e8}
-tr.warn td:first-child{border-left:3px solid #ed7b2f}
-.banner{background:#fff1e9;border:1px solid #ed7b2f;color:#b2551f;border-radius:4px;
-padding:8px 12px;margin-bottom:12px;font-weight:600}
-.banner.info{background:#e8f3ff;border-color:#0052d9;color:#184b9e;font-weight:400}
-.btn{display:inline-block;border:1px solid #d9dbe0;background:#fff;border-radius:4px;
-padding:7px 16px;font-size:14px;cursor:pointer}
-.btn.pri{background:#0052d9;border-color:#0052d9;color:#fff}
-.btn.appr{background:#ed7b2f;border-color:#ed7b2f;color:#fff}
-.btn.dis,.opt.dis{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
-.opt{display:inline-block;border:1px solid #d9dbe0;border-radius:4px;padding:5px 14px;
-margin-right:8px;font-size:13px;background:#fff}
-.opt.on{background:#e8f3ff;border-color:#0052d9;color:#0052d9;font-weight:600}
-.hint{color:#8a8f99;font-size:12px}
-.sum td{font-variant-numeric:tabular-nums}.sum td:first-child{width:130px;color:#646a73}
-.sum tr.tot td{background:#f7f8fa;font-weight:700;font-size:15px}
-.state{background:#fff;border:1px dashed #d9dbe0;border-radius:6px;padding:38px 20px;text-align:center}
-.state .big{font-size:30px;margin-bottom:8px}
-.badge{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;
-background:#fff1e9;color:#b2551f;border:1px solid #ed7b2f;margin-left:6px}
-.pdf{background:#fff;border:1px solid #d9dbe0;border-radius:4px;padding:18px;font-size:12px}
-.pdf h4{margin:0 0 10px;font-size:15px;text-align:center;letter-spacing:2px}
-.pdf .kv{color:#646a73}.pdf table{font-size:11px}
-.pdf th,.pdf td{padding:4px 6px}
-.frames{display:flex;flex-wrap:wrap;gap:12px;padding:16px}
-.frame{background:#fff;border:1px solid #e5e6eb;border-radius:6px;padding:10px;
-width:calc(50% - 6px)}
-.frame h4{margin:0 0 8px;font-size:13px;color:#0052d9}
-.frame .mini{transform-origin:top left}
-.tag{font-size:11px;color:#8a8f99}
+CSS = """
+*{box-sizing:border-box}body{margin:0;background:#0f172a;color:#e2e8f0;
+font:13px/1.6 -apple-system,"Segoe UI","Noto Sans CJK SC",sans-serif}
+.wrap{max-width:1440px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:17px;margin:0 0 2px}.sub{color:#94a3b8;font-size:12px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.panel{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:12px}
+.ph{font-weight:600;font-size:13px;border-bottom:1px solid #334155;padding-bottom:6px;margin-bottom:10px}
+label{display:block;color:#94a3b8;font-size:11px;margin-bottom:3px}
+input,select,textarea{width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;
+border-radius:6px;padding:5px 7px;font-size:12px}
+input[readonly]{background:#111827;color:#94a3b8}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid #334155;padding:6px 7px;text-align:left}
+th{color:#94a3b8;font-weight:500;background:#16213b}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.warn td{background:#78350f}tr.warn td:first-child{border-left:3px solid #f59e0b}
+.notice{border:1px solid #b45309;background:#451a03;border-radius:8px;padding:7px 10px;margin:8px 0}
+.btn{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:6px 13px;cursor:pointer;font-size:12px}
+.btn.warn{background:#b45309}.btn[disabled]{background:#334155;color:#64748b;cursor:not-allowed}
+.sum{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.sum .it{background:#16213b;border-radius:8px;padding:8px 10px}
+.sum .k{color:#94a3b8;font-size:11px}.sum .v{font-size:15px;font-variant-numeric:tabular-nums}
+.state{padding:36px;text-align:center;border:1px dashed #475569;border-radius:10px}
+.scode{color:#f87171;font-weight:600}
+.tag{background:#334155;border-radius:999px;padding:2px 9px;font-size:11px}
 """
 
 
-def _field(label, val, ro=False, cls=""):
-    return ('<div class="fld"><label>%s</label><div class="val%s%s">%s</div></div>'
-            % (label, " ro" if ro else "", " num" if cls == "num" else "", H.esc(val)))
+def _head(frame, title):
+    return ['<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
+            '<meta name="viewport" content="width=device-width,initial-scale=1">',
+            "<title>%s</title>" % title, "<style>%s</style></head>" % CSS,
+            '<body data-cur-frame="%s">' % frame, '<div class="wrap">']
 
 
-NUM_COLS = ("数量", "租期月数", "目录价", "折扣率", "成交单价", "小计")
+def _nav(cur):
+    L = ['<div class="bar">', '<span class="tag">画板索引</span>',
+         '<select id="frameJump">']
+    for f in E.FRAMES:
+        sel = " selected" if f == cur else ""
+        L.append('<option value="%s"%s>%s</option>' % (f, sel, f))
+    L += ["</select>",
+          '<span class="sub">index.html?frame=xxx 或本下拉可直达任一帧（断网可用）</span>', "</div>"]
+    return "\n".join(L)
 
 
-def _head_section():
-    h = E.QUOTE_HEAD
-    title = ('<div class="panel"><h3>报价单 %s <span class="tag">SL-QUOTE-EDIT · '
-             '/sales/quotes/%s/edit</span></h3><div class="row">'
-             % (H.esc(h["quote_no"]), H.esc(h["quote_no"])))
-    body = (_field("关联线索", h["lead"], ro=True) + _field("企业名称", h["enterprise"], ro=True)
-            + _field("联系人", h["contact"], ro=True) + _field("负责销售", h["owner"], ro=True))
-    return (title + body + '</div><div class="hint">客户信息区从线索带入，不可编辑。</div></div>')
+def _rows_html(rows, warn_idx=None):
+    L = ["<table id=\"tblQuote\"><thead><tr>"]
+    for c in E.COLS:
+        L.append("<th>%s</th>" % c)
+    L.append("</tr></thead><tbody>")
+    if not rows:
+        L.append('<tr><td colspan="9" class="sub">尚未选择房源（见未选房源空态画板）</td></tr>')
+    for i, r in enumerate(rows):
+        cls = ' class="warn"' if warn_idx and i in warn_idx else ""
+        L.append("<tr%s data-row=\"%d\" data-listing=\"%s\">" % (cls, i, r["listing"]))
+        cells = [r["ptype"], r["listing"], str(r["qty"]), r["unit"], str(r["months"]),
+                 E.money(r["list_price"]), "%.1f%%" % r["discount"],
+                 E.money(r["deal_price"]), E.money(r["subtotal"])]
+        for j, c in enumerate(cells):
+            L.append('<td%s>%s</td>' % (' class="num"' if j >= 2 else "", c))
+        L.append("</tr>")
+    L += ["</tbody></table>"]
+    return "\n".join(L)
 
 
-def _th(name):
-    c = ' class="num"' if name in NUM_COLS else ""
-    return "<th%s>%s</th>" % (c, name)
+def _summary_html(s):
+    L = ['<div class="sum" id="sumBox">']
+    for k in E.SUMMARY:
+        v = s[k]
+        txt = ("%d" % v) if k == "押金月数" else E.money(v)
+        L.append('<div class="it"><div class="k">%s</div><div class="v" data-sum="%s">%s</div></div>'
+                 % (k, k, txt))
+    L.append("</div>")
+    return "\n".join(L)
 
 
-def _lines_table(lines, role, warn_ids):
-    th = "".join(_th(n) for n in E.COLUMN_NAMES)
-    out = []
-    for ln in lines:
-        meta = E.LISTINGS[ln["listing"]]
-        deal = E.deal_unit_fen(meta["catalog_fen"], ln["discount_bp"])
-        st = E.subtotal_fen(meta["catalog_fen"], ln["discount_bp"],
-                            ln["qty"], ln["term_months"])
-        is_warn = ln["line_id"] in warn_ids
-        cls = ' class="warn"' if is_warn else ""
-        badge = '<span class="badge">需审批</span>' if is_warn else ""
-        out.append('<tr%s data-line="%s" data-warn="%d">'
-                   '<td>%s%s</td><td>%s</td><td class="num">%d</td><td>%s</td>'
-                   '<td class="num">%d</td><td class="num">%s</td>'
-                   '<td class="num">%.2f%%</td><td class="num">%s</td>'
-                   '<td class="num">%s</td></tr>'
-                   % (cls, ln["line_id"], 1 if is_warn else 0,
-                      H.esc(meta["product"]), badge, H.esc(ln["listing"]), ln["qty"],
-                      H.esc(meta["unit"]), ln["term_months"], E.yuan(meta["catalog_fen"]),
-                      ln["discount_bp"] / 100.0, E.yuan(deal), E.yuan(st)))
-    return ('<div class="panel"><h3>报价明细</h3>'
-            '<table class="tbl" data-colcount="9" data-cols="%s">'
-            '<thead><tr>%s</tr></thead><tbody>%s</tbody></table>'
-            '<div class="hint">目录价由价格规则自动带出，不可手改；每行可删除，表尾可新增行。</div>'
-            '</div>' % ("|".join(E.COLUMN_NAMES), th, "".join(out)))
+def _base_rows(discount=8.0, months=12):
+    return [{"ptype": "开放工位", "listing": "FANG-DEMO-001", "qty": 4, "unit": "工位·月",
+             "months": months, "list_price": 1200.00, "discount": discount,
+             "deal_price": 1200.00 * (100 - discount) / 100,
+             "subtotal": 4 * 1200.00 * (100 - discount) / 100 * months}]
 
 
-def _summary(s):
-    n = E.SUMMARY_NAMES
-    rows = [(n[0], E.yuan(s["catalog_total_fen"])),
-            (n[1], E.yuan(s["discount_total_fen"])),
-            (n[2], E.yuan(s["property_fee_fen"])),
-            (n[3], "%d 个月" % s["deposit_months"]),
-            (n[4], E.yuan(s["first_payment_fen"]))]
-    body = "".join('<tr data-sum="%s"><td>%s</td><td class="num">%s</td></tr>' % (k, k, v)
-                   for k, v in rows)
-    return ('<div class="panel"><h3>费用汇总</h3>'
-            '<table class="sum" data-sumcount="5" data-sums="%s">%s</table></div>'
-            % ("|".join(E.SUMMARY_NAMES), body))
+def render(frame):
+    rows = _base_rows()
+    warn = None
+    notice = ""
+    btn = "保存"
+    pay_note = ""
+    months = 12
+    title = "报价单编辑"
 
+    if frame == "approval":
+        rows = _base_rows(discount=18.0)
+        warn = [0]
+        over = E.over_permission(18.0)
+        notice = ('<div class="notice" id="approvalNotice" data-approval="1">'
+                  '需审批：超出权限 %.1f 个百分点</div>' % over)
+        btn = "提交审批"
+        title = "超权限折扣：该行标黄 + 顶部需审批提示 + 按钮变提交审批"
+    elif frame == "annual_disabled":
+        rows = _base_rows(months=6)
+        months = 6
+        pay_note = '<div class="sub" id="annualNote" data-annual-disabled="1">租期 6 个月 &lt; 12 个月，年付选项已置灰</div>'
+        title = "租期少于 12 个月：年付选项置灰"
+    elif frame in [s[0] for s in E.STATES]:
+        title = dict(E.STATES)[frame]
 
-def _pay_and_term(term_months):
-    opts = []
-    for m in E.PAY_METHODS:
-        dis = (m == "年付" and E.annual_disabled(term_months))
-        cls = "opt" + (" dis" if dis else (" on" if m == "月付" else ""))
-        attr = ' disabled="disabled" aria-disabled="true"' if dis else ' aria-disabled="false"'
-        opts.append('<span class="%s" data-pay="%s"%s>%s</span>' % (cls, m, attr, m))
-    return ('<div class="panel"><h3>付款方式与有效期</h3>'
-            '<div class="fld"><label>付款方式</label>%s</div>'
-            '<div class="row">%s%s</div>'
-            '<div class="hint" data-annual-rule="1">租期少于 %d 个月时年付选项置灰。</div>'
-            '</div>' % ("".join(opts),
-                        _field("租期月数", "%d 个月" % term_months),
-                        _field("有效期", "%d 天（默认）" % E.VALID_DAYS),
-                        E.ANNUAL_MIN_MONTHS))
+    L = _head(frame, "报价单编辑原型 · %s" % title)
+    L.append("<h1>报价单编辑（SL-QUOTE-EDIT）</h1>")
+    L.append('<div class="sub">路径 /sales/quotes/{id}/edit ｜ 全部金额为虚构值 ｜ 示例空间一号站</div>')
+    L.append(_nav(frame))
 
+    # 客户信息区（从线索带入不可改）
+    L.append('<div class="panel"><div class="ph">客户信息（从线索带入，不可修改）</div>'
+             '<div class="cols">'
+             '<div><label>关联线索</label><input readonly value="LEAD-DEMO-0007"></div>'
+             '<div><label>企业名称</label><input readonly value="示例数据服务有限公司"></div>'
+             '<div><label>联系人</label><input readonly value="张三（虚构）"></div>'
+             '<div><label>有效期（天）</label><input readonly id="validDays" value="%d"></div>'
+             '</div></div>' % E.VALID_DAYS)
 
-def _remark():
-    return ('<div class="panel"><h3>备注</h3><div class="fld">'
-            '<div class="val ro">本报价单为虚构示例，金额与房源均非真实数据；'
-            '折扣超出本人权限时需提交审批。</div></div></div>')
+    if frame == "s_empty":
+        L.append('<div class="panel"><div class="state" id="stateEmpty" data-state="empty">'
+                 '<div class="etitle">未选房源</div>'
+                 '<div class="sub">请先在房态中选择房源，报价明细会自动带出目录价。</div>'
+                 '<button class="btn" data-action="选择房源">选择房源</button></div></div>')
+    elif frame == "s_locked":
+        L.append('<div class="panel"><div class="state" id="stateLocked" data-state="locked">'
+                 '<div class="etitle">房源已被他人锁定</div>'
+                 '<div class="sub">房源 FANG-DEMO-002 正被其他业务员锁定，2 小时内不可报价。</div>'
+                 '<button class="btn" data-action="换一个房源">换一个房源</button></div></div>')
+    elif frame == "s_rule_missing":
+        L.append('<div class="panel"><div class="state" id="stateRuleMissing" data-state="rule_missing">'
+                 '<div class="scode">E-PRICE-RULE-MISSING</div>'
+                 '<div class="etitle">价格规则缺失，无法报价</div>'
+                 '<div class="sub">房源 FANG-DEMO-005 未配置价格规则，请联系定价管理员。</div>'
+                 '<button class="btn" data-action="重试">重试</button></div></div>')
+    elif frame == "s_save_failed":
+        L.append('<div class="panel"><div class="state" id="stateSaveFailed" data-state="save_failed">'
+                 '<div class="scode">E-QUOTE-SAVE-500</div>'
+                 '<div class="etitle">保存失败</div>'
+                 '<div class="sub">服务暂时不可用，已保留你填写的全部内容。</div>'
+                 '<button class="btn" data-action="重新保存">重新保存</button></div></div>')
+    else:
+        L.append('<div class="panel"><div class="ph">报价明细（可增删行）</div>')
+        L.append(notice)
+        L.append(_rows_html(rows, warn))
+        L.append('<div class="bar"><button class="btn" data-action="增行">+ 增加一行</button>'
+                 '<span class="sub">目录价由价格规则自动带出，不可手改</span></div>')
+        L.append("</div>")
 
+        L.append('<div class="panel"><div class="ph">费用汇总（金额以元显示，保留两位小数）</div>')
+        L.append(_summary_html(E.compute(rows)))
+        L.append("</div>")
 
-def _pdf_preview(lines, s):
-    rows = []
-    for ln in lines:
-        meta = E.LISTINGS[ln["listing"]]
-        st = E.subtotal_fen(meta["catalog_fen"], ln["discount_bp"], ln["qty"], ln["term_months"])
-        rows.append("<tr><td>%s</td><td>%s</td><td class=\"num\">%d</td><td>%s</td>"
-                    "<td class=\"num\">%d</td><td class=\"num\">%s</td><td class=\"num\">%s</td></tr>"
-                    % (H.esc(meta["product"]), H.esc(ln["listing"]), ln["qty"],
-                       H.esc(meta["unit"]), ln["term_months"],
-                       E.yuan(E.deal_unit_fen(meta["catalog_fen"], ln["discount_bp"])),
-                       E.yuan(st)))
-    tot = ('<tr><td colspan="6">首期应付</td><td class="num">%s</td></tr>'
-           % E.yuan(s["first_payment_fen"]))
-    return ('<div class="panel"><h3>右侧实时预览（PDF 版式）</h3><div class="pdf" data-pdf="1">'
-            '<h4>报 价 单</h4>'
-            '<div class="kv">客户：%s ｜ 联系人：%s ｜ 有效期：%d 天</div>'
-            '<table><thead><tr><th>产品</th><th>房源</th><th>数量</th><th>单位</th>'
-            '<th>租期</th><th>成交单价</th><th>小计</th></tr></thead>'
-            '<tbody>%s%s</tbody></table>'
-            '<div class="kv" style="margin-top:8px">目录总价 %s ／ 折扣总额 %s ／ 物业费 %s ／ '
-            '押金 %d 个月</div></div></div>'
-            % (H.esc(E.QUOTE_HEAD["enterprise"]), H.esc(E.QUOTE_HEAD["contact"]),
-               E.VALID_DAYS, "".join(rows), tot, E.yuan(s["catalog_total_fen"]),
-               E.yuan(s["discount_total_fen"]), E.yuan(s["property_fee_fen"]),
-               s["deposit_months"]))
+        L.append('<div class="panel"><div class="ph">付款方式与备注</div><div class="cols">')
+        L.append('<div><label>付款方式</label><select id="payMode" data-months="%d">' % months)
+        for p in E.PAY_MODES:
+            dis = " disabled" if (p == "年付" and E.pay_disabled(months)) else ""
+            L.append('<option value="%s"%s>%s</option>' % (p, dis, p))
+        L.append("</select></div>")
+        L.append('<div><label>租期月数</label><input id="months" value="%d"></div>' % months)
+        L.append('<div><label>备注</label><input id="remark" value="示例备注"></div>')
+        L.append("</div>%s</div>" % pay_note)
+        L.append('<div class="bar"><button class="btn%s" id="btnSave" data-save-label="%s">%s</button>'
+                 '<span class="sub" id="btnState" data-btn-label="%s"></span></div>'
+                 % (" warn" if btn == "提交审批" else "", btn, btn, btn))
 
+    # 右侧 PDF 预览（工单交互要求）
+    L.append('<div class="panel"><div class="ph">右侧实时预览：报价单 PDF 版式</div>'
+             '<div class="sub" id="pdfPreview" data-pdf-preview="1">'
+             '示例数据服务有限公司 ｜ 报价明细 %d 行 ｜ 首期应付 %s 元</div></div>'
+             % (len(rows), E.money(E.compute(rows)["首期应付"]) if rows else "0.00"))
 
-def _banner(over_bp_by_line, role):
-    """顶部审批提示。over_bp_by_line: [(line_id, 超出百分点), ...]"""
-    if not over_bp_by_line:
-        return ""
-    gap = max(g for _, g in over_bp_by_line)
-    limit = E.ROLE_DISCOUNT_LIMIT_BP.get(role, 0) / 100.0
-    return ('<div class="banner" data-banner="approval">需审批：超出权限 %.0f 个百分点'
-            '<span class="tag">（%s 折扣上限 %.0f%%，本单最低折扣对应超出 %d bp）</span></div>'
-            % (gap, role, limit, int(round(gap * 100))))
+    L.append("</div>")   # wrap
 
+    js = """
+function fb(){ return /\\/frames\\//.test(location.pathname) ? '' : 'frames/'; }
+function goFrame(f){
+  if(!f || !/^[a-z0-9_]+$/.test(f)) return;
+  location.href = fb() + 'f_' + f + '.html';
+}
+(function(){
+  var m = /[?&]frame=([a-z0-9_]+)/i.exec(location.search || '');
+  if(m){ location.replace(fb() + 'f_' + m[1].toLowerCase() + '.html'); }
+})();
+var fj = document.getElementById('frameJump');
+if(fj){ fj.addEventListener('change', function(){ goFrame(fj.value); }); }
 
-def _actions(needs_approval):
-    if needs_approval:
-        return ('<div class="panel" data-actions="1"><span class="btn appr" '
-                'data-save-label="提交审批">提交审批</span>'
-                '<span class="btn dis" data-save-label="保存">保存（暂不可用）</span>'
-                '<div class="hint">存在超出本人权限的折扣行，保存按钮已变为「提交审批」。</div></div>')
-    return ('<div class="panel" data-actions="1"><span class="btn pri" '
-            'data-save-label="保存">保存</span>'
-            '<span class="btn" data-save-label="取消">取消</span></div>')
-
-
-def _state_frame(kind):
-    m = {
-        "nolisting": ("未选房源", "明细表还没有任何一行，先选择一个房源再报价。",
-                      "去选择房源", "data-state=\"empty-listing\""),
-        "locked": ("房源已被他人锁定", "房源 C-1502 已被 招商顾问乙 锁定至 2026-05-20 18:00，"
-                                     "当前无法加入报价。", "换一个房源", "data-state=\"locked\""),
-        "nopricerule": ("价格规则缺失，无法报价", "房源 F-0999 在当前生效期内没有匹配的价格规则，"
-                                                "目录价无法带出，本行不能加入报价。",
-                        "联系价格管理员", "data-state=\"no-rule\""),
-        "savefail": ("保存失败", "网络异常：请求超时（虚构）。本次修改未落库，请重试。",
-                     "重试保存", "data-state=\"save-fail\""),
-        "error": ("页面加载失败", "接口返回 500（虚构）。", "重新加载", "data-state=\"error\""),
-        "loading": ("加载中", "正在读取报价单与房源价格规则……", "骨架屏", "data-state=\"loading\""),
+// AC2：改折扣 → 超权限则该行标黄 + 顶部需审批 + 按钮变提交审批（真联动，不是静态）
+var OWN = %(own)s;
+function relink(){
+  var inp = document.getElementById('discountInput');
+  var rows = document.querySelectorAll('#tblQuote tbody tr[data-row]');
+  var over = 0;
+  rows.forEach(function(tr){
+    var d = tr.getAttribute('data-discount');
+    if(d !== null && parseFloat(d) > OWN){ tr.classList.add('warn'); over = Math.max(over, parseFloat(d) - OWN); }
+    else { tr.classList.remove('warn'); }
+  });
+  var box = document.getElementById('approvalNotice');
+  var btn = document.getElementById('btnSave');
+  if(over > 0){
+    if(!box){
+      box = document.createElement('div');
+      box.id = 'approvalNotice'; box.setAttribute('data-approval','1'); box.className = 'notice';
+      var tb = document.getElementById('tblQuote');
+      tb.parentNode.insertBefore(box, tb);
     }
-    t, d, btn, attr = m[kind]
-    return ('<div class="state" %s><div class="big">%s</div><div>%s</div>'
-            '<div style="margin-top:16px"><span class="btn">%s</span></div></div>'
-            % (attr, t, d, btn))
+    box.textContent = '需审批：超出权限 ' + over.toFixed(1) + ' 个百分点';
+    document.body.setAttribute('data-need-approval', '1');
+    if(btn){ btn.textContent = '提交审批'; btn.classList.add('warn');
+             btn.setAttribute('data-save-label','提交审批');
+             document.getElementById('btnState').setAttribute('data-btn-label','提交审批'); }
+  } else {
+    if(box){ box.parentNode.removeChild(box); }
+    document.body.setAttribute('data-need-approval', '0');
+    if(btn){ btn.textContent = '保存'; btn.classList.remove('warn');
+             btn.setAttribute('data-save-label','保存');
+             document.getElementById('btnState').setAttribute('data-btn-label','保存'); }
+  }
+  document.body.setAttribute('data-over-pct', String(over));
+}
+// 折扣输入框（演示用：改它就会触发上面对账）
+var di = document.getElementById('discountInput');
+if(di){ di.addEventListener('input', function(){
+  var rows = document.querySelectorAll('#tblQuote tbody tr[data-row]');
+  rows.forEach(function(tr){ tr.setAttribute('data-discount', di.value); });
+  document.body.setAttribute('data-discount', di.value);
+  relink();
+}); }
+relink();
+
+// AC3：租期月数改变 → 年付选项置灰联动（不是只在某一帧写死 disabled）
+var mo = document.getElementById('months');
+if(mo){ mo.addEventListener('input', function(){
+  var n = parseInt(mo.value, 10) || 0;
+  var sel = document.getElementById('payMode');
+  var changed = false;
+  Array.prototype.forEach.call(sel.options, function(o){
+    if(o.value === '年付'){
+      var dis = n < 12;
+      o.disabled = dis;
+      if(dis && sel.value === '年付'){ sel.value = '月付'; changed = true; }
+    }
+  });
+  document.body.setAttribute('data-months', String(n));
+  document.body.setAttribute('data-annual-disabled', n < 12 ? '1' : '0');
+  var note = document.getElementById('annualNote');
+  if(n < 12 && !note){
+    note = document.createElement('div'); note.id = 'annualNote';
+    note.setAttribute('data-annual-disabled','1'); note.className = 'sub';
+    document.getElementById('payMode').parentNode.parentNode.appendChild(note);
+  }
+  if(note){ note.textContent = n < 12 ? ('租期 ' + n + ' 个月 < 12 个月，年付选项已置灰') : ''; }
+}); }
+""" % {"own": E.OWN_DISCOUNT_PCT}
+    L.append("<script>%s</script>" % js)
+    L.append("</body></html>")
+    return "\n".join(L)
 
 
-def build(frame="main"):
-    """渲染一帧。frame 决定这一帧展示什么状态。"""
-    role = E.QUOTE_HEAD["role"]
-    lines = list(E.CASES)
-    term = lines[0]["term_months"]
-
-    if frame == "over":
-        lines = [dict(l) for l in E.CASES]
-        lines[1]["discount_bp"] = 1500          # 15%：超出招商顾问 5% 上限
-    elif frame == "annual6":
-        lines = [dict(l, term_months=6) for l in E.CASES]
-        term = 6
-    elif frame == "annual12":
-        lines = [dict(l, term_months=12) for l in E.CASES]
-        term = 12
-
-    warn = []
-    for ln in lines:
-        ov, gap = E.over_limit(ln["discount_bp"], role)
-        if ov:
-            warn.append((ln["line_id"], gap))
-    s = E.compute_summary(lines, role)
-    warn_ids = {lid for lid, _ in warn}
-
-    if frame in ("nolisting", "locked", "nopricerule", "savefail", "error", "loading"):
-        body = ('<div class="wrap"><div class="main">' + _head_section()
-                + _state_frame(frame) + '</div><div class="side">'
-                + _pdf_preview([], dict(catalog_total_fen=0, discount_total_fen=0,
-                                        property_fee_fen=0, deposit_months=0,
-                                        first_payment_fen=0)) + '</div></div>')
-        return H.page("报价单编辑 · %s" % frame, BASE_CSS, body,
-                      data_json='{"frame":"%s"}' % frame)
-
-    savefail_banner = ('<div class="banner" data-banner="save-fail">保存失败：请求超时（虚构）'
-                       '，本次修改未落库。<span class="btn" style="margin-left:12px">重试</span></div>'
-                       if frame == "savefail" else "")
-    body = ('<div class="wrap"><div class="main">'
-            + _head_section() + _banner(warn, role) + savefail_banner
-            + _lines_table(lines, role, warn_ids) + _summary(s)
-            + _pay_and_term(term) + _remark() + _actions(s["needs_approval"])
-            + '</div><div class="side">' + _pdf_preview(lines, s) + '</div></div>')
-    return H.page("报价单编辑 · %s" % frame, BASE_CSS, body,
-                  data_json='{"frame":"%s","needs_approval":%s}'
-                            % (frame, "true" if s["needs_approval"] else "false"))
-
-
-FRAMES = ["main", "over", "annual12", "annual6", "nolisting", "locked",
-          "nopricerule", "savefail", "loading", "error"]
+def write_all(root):
+    os.makedirs(os.path.join(root, "docs", "frames"), exist_ok=True)
+    n = 0
+    for f in E.FRAMES:
+        p = os.path.join(root, "docs", "frames", "f_%s.html" % f)
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(render(f))
+        n += 1
+    idx = render("edit")
+    with open(os.path.join(root, "docs", "index.html"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(idx)
+    return n + 1

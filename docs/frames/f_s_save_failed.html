@@ -1,0 +1,134 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>报价单编辑原型 · 保存失败</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f172a;color:#e2e8f0;
+font:13px/1.6 -apple-system,"Segoe UI","Noto Sans CJK SC",sans-serif}
+.wrap{max-width:1440px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:17px;margin:0 0 2px}.sub{color:#94a3b8;font-size:12px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.panel{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:12px}
+.ph{font-weight:600;font-size:13px;border-bottom:1px solid #334155;padding-bottom:6px;margin-bottom:10px}
+label{display:block;color:#94a3b8;font-size:11px;margin-bottom:3px}
+input,select,textarea{width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;
+border-radius:6px;padding:5px 7px;font-size:12px}
+input[readonly]{background:#111827;color:#94a3b8}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid #334155;padding:6px 7px;text-align:left}
+th{color:#94a3b8;font-weight:500;background:#16213b}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.warn td{background:#78350f}tr.warn td:first-child{border-left:3px solid #f59e0b}
+.notice{border:1px solid #b45309;background:#451a03;border-radius:8px;padding:7px 10px;margin:8px 0}
+.btn{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:6px 13px;cursor:pointer;font-size:12px}
+.btn.warn{background:#b45309}.btn[disabled]{background:#334155;color:#64748b;cursor:not-allowed}
+.sum{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.sum .it{background:#16213b;border-radius:8px;padding:8px 10px}
+.sum .k{color:#94a3b8;font-size:11px}.sum .v{font-size:15px;font-variant-numeric:tabular-nums}
+.state{padding:36px;text-align:center;border:1px dashed #475569;border-radius:10px}
+.scode{color:#f87171;font-weight:600}
+.tag{background:#334155;border-radius:999px;padding:2px 9px;font-size:11px}
+</style></head>
+<body data-cur-frame="s_save_failed">
+<div class="wrap">
+<h1>报价单编辑（SL-QUOTE-EDIT）</h1>
+<div class="sub">路径 /sales/quotes/{id}/edit ｜ 全部金额为虚构值 ｜ 示例空间一号站</div>
+<div class="bar">
+<span class="tag">画板索引</span>
+<select id="frameJump">
+<option value="edit">edit</option>
+<option value="approval">approval</option>
+<option value="annual_disabled">annual_disabled</option>
+<option value="s_empty">s_empty</option>
+<option value="s_locked">s_locked</option>
+<option value="s_rule_missing">s_rule_missing</option>
+<option value="s_save_failed" selected>s_save_failed</option>
+</select>
+<span class="sub">index.html?frame=xxx 或本下拉可直达任一帧（断网可用）</span>
+</div>
+<div class="panel"><div class="ph">客户信息（从线索带入，不可修改）</div><div class="cols"><div><label>关联线索</label><input readonly value="LEAD-DEMO-0007"></div><div><label>企业名称</label><input readonly value="示例数据服务有限公司"></div><div><label>联系人</label><input readonly value="张三（虚构）"></div><div><label>有效期（天）</label><input readonly id="validDays" value="15"></div></div></div>
+<div class="panel"><div class="state" id="stateSaveFailed" data-state="save_failed"><div class="scode">E-QUOTE-SAVE-500</div><div class="etitle">保存失败</div><div class="sub">服务暂时不可用，已保留你填写的全部内容。</div><button class="btn" data-action="重新保存">重新保存</button></div></div>
+<div class="panel"><div class="ph">右侧实时预览：报价单 PDF 版式</div><div class="sub" id="pdfPreview" data-pdf-preview="1">示例数据服务有限公司 ｜ 报价明细 1 行 ｜ 首期应付 66048.00 元</div></div>
+</div>
+<script>
+function fb(){ return /\/frames\//.test(location.pathname) ? '' : 'frames/'; }
+function goFrame(f){
+  if(!f || !/^[a-z0-9_]+$/.test(f)) return;
+  location.href = fb() + 'f_' + f + '.html';
+}
+(function(){
+  var m = /[?&]frame=([a-z0-9_]+)/i.exec(location.search || '');
+  if(m){ location.replace(fb() + 'f_' + m[1].toLowerCase() + '.html'); }
+})();
+var fj = document.getElementById('frameJump');
+if(fj){ fj.addEventListener('change', function(){ goFrame(fj.value); }); }
+
+// AC2：改折扣 → 超权限则该行标黄 + 顶部需审批 + 按钮变提交审批（真联动，不是静态）
+var OWN = 10.0;
+function relink(){
+  var inp = document.getElementById('discountInput');
+  var rows = document.querySelectorAll('#tblQuote tbody tr[data-row]');
+  var over = 0;
+  rows.forEach(function(tr){
+    var d = tr.getAttribute('data-discount');
+    if(d !== null && parseFloat(d) > OWN){ tr.classList.add('warn'); over = Math.max(over, parseFloat(d) - OWN); }
+    else { tr.classList.remove('warn'); }
+  });
+  var box = document.getElementById('approvalNotice');
+  var btn = document.getElementById('btnSave');
+  if(over > 0){
+    if(!box){
+      box = document.createElement('div');
+      box.id = 'approvalNotice'; box.setAttribute('data-approval','1'); box.className = 'notice';
+      var tb = document.getElementById('tblQuote');
+      tb.parentNode.insertBefore(box, tb);
+    }
+    box.textContent = '需审批：超出权限 ' + over.toFixed(1) + ' 个百分点';
+    document.body.setAttribute('data-need-approval', '1');
+    if(btn){ btn.textContent = '提交审批'; btn.classList.add('warn');
+             btn.setAttribute('data-save-label','提交审批');
+             document.getElementById('btnState').setAttribute('data-btn-label','提交审批'); }
+  } else {
+    if(box){ box.parentNode.removeChild(box); }
+    document.body.setAttribute('data-need-approval', '0');
+    if(btn){ btn.textContent = '保存'; btn.classList.remove('warn');
+             btn.setAttribute('data-save-label','保存');
+             document.getElementById('btnState').setAttribute('data-btn-label','保存'); }
+  }
+  document.body.setAttribute('data-over-pct', String(over));
+}
+// 折扣输入框（演示用：改它就会触发上面对账）
+var di = document.getElementById('discountInput');
+if(di){ di.addEventListener('input', function(){
+  var rows = document.querySelectorAll('#tblQuote tbody tr[data-row]');
+  rows.forEach(function(tr){ tr.setAttribute('data-discount', di.value); });
+  document.body.setAttribute('data-discount', di.value);
+  relink();
+}); }
+relink();
+
+// AC3：租期月数改变 → 年付选项置灰联动（不是只在某一帧写死 disabled）
+var mo = document.getElementById('months');
+if(mo){ mo.addEventListener('input', function(){
+  var n = parseInt(mo.value, 10) || 0;
+  var sel = document.getElementById('payMode');
+  var changed = false;
+  Array.prototype.forEach.call(sel.options, function(o){
+    if(o.value === '年付'){
+      var dis = n < 12;
+      o.disabled = dis;
+      if(dis && sel.value === '年付'){ sel.value = '月付'; changed = true; }
+    }
+  });
+  document.body.setAttribute('data-months', String(n));
+  document.body.setAttribute('data-annual-disabled', n < 12 ? '1' : '0');
+  var note = document.getElementById('annualNote');
+  if(n < 12 && !note){
+    note = document.createElement('div'); note.id = 'annualNote';
+    note.setAttribute('data-annual-disabled','1'); note.className = 'sub';
+    document.getElementById('payMode').parentNode.parentNode.appendChild(note);
+  }
+  if(note){ note.textContent = n < 12 ? ('租期 ' + n + ' 个月 < 12 个月，年付选项已置灰') : ''; }
+}); }
+</script>
+</body></html>

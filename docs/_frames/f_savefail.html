@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>报价单编辑 · savefail</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+background:#f5f6f8;color:#1f2329}
+.wrap{display:flex;gap:16px;padding:16px;align-items:flex-start}
+.main{flex:1;min-width:0}.side{width:420px;flex:none}
+.panel{background:#fff;border:1px solid #e5e6eb;border-radius:6px;padding:14px 16px;margin-bottom:12px}
+.panel h3{margin:0 0 10px;font-size:15px}
+.req::after{content:" *";color:#d54941}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.fld{flex:1;min-width:150px;margin-bottom:8px}
+.fld label{display:block;color:#646a73;font-size:12px;margin-bottom:3px}
+.fld .val{border:1px solid #d9dbe0;border-radius:4px;padding:6px 8px;background:#fafbfc}
+.fld .val.ro{background:#f2f3f5;color:#646a73}
+.fld .val.num{text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #e5e6eb;padding:7px 8px;text-align:left;vertical-align:middle}
+th{background:#f7f8fa;font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.warn td{background:#fff7e8}
+tr.warn td:first-child{border-left:3px solid #ed7b2f}
+.banner{background:#fff1e9;border:1px solid #ed7b2f;color:#b2551f;border-radius:4px;
+padding:8px 12px;margin-bottom:12px;font-weight:600}
+.banner.info{background:#e8f3ff;border-color:#0052d9;color:#184b9e;font-weight:400}
+.btn{display:inline-block;border:1px solid #d9dbe0;background:#fff;border-radius:4px;
+padding:7px 16px;font-size:14px;cursor:pointer}
+.btn.pri{background:#0052d9;border-color:#0052d9;color:#fff}
+.btn.appr{background:#ed7b2f;border-color:#ed7b2f;color:#fff}
+.btn.dis,.opt.dis{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
+.opt{display:inline-block;border:1px solid #d9dbe0;border-radius:4px;padding:5px 14px;
+margin-right:8px;font-size:13px;background:#fff}
+.opt.on{background:#e8f3ff;border-color:#0052d9;color:#0052d9;font-weight:600}
+.hint{color:#8a8f99;font-size:12px}
+.sum td{font-variant-numeric:tabular-nums}.sum td:first-child{width:130px;color:#646a73}
+.sum tr.tot td{background:#f7f8fa;font-weight:700;font-size:15px}
+.state{background:#fff;border:1px dashed #d9dbe0;border-radius:6px;padding:38px 20px;text-align:center}
+.state .big{font-size:30px;margin-bottom:8px}
+.badge{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;
+background:#fff1e9;color:#b2551f;border:1px solid #ed7b2f;margin-left:6px}
+.pdf{background:#fff;border:1px solid #d9dbe0;border-radius:4px;padding:18px;font-size:12px}
+.pdf h4{margin:0 0 10px;font-size:15px;text-align:center;letter-spacing:2px}
+.pdf .kv{color:#646a73}.pdf table{font-size:11px}
+.pdf th,.pdf td{padding:4px 6px}
+.frames{display:flex;flex-wrap:wrap;gap:12px;padding:16px}
+.frame{background:#fff;border:1px solid #e5e6eb;border-radius:6px;padding:10px;
+width:calc(50% - 6px)}
+.frame h4{margin:0 0 8px;font-size:13px;color:#0052d9}
+.frame .mini{transform-origin:top left}
+.tag{font-size:11px;color:#8a8f99}
+
+</style></head>
+<body>
+<div class="wrap"><div class="main"><div class="panel"><h3>报价单 Q-2026-0611 <span class="tag">SL-QUOTE-EDIT · /sales/quotes/Q-2026-0611/edit</span></h3><div class="row"><div class="fld"><label>关联线索</label><div class="val ro">L-2026-0233</div></div><div class="fld"><label>企业名称</label><div class="val ro">虚构示例科技有限公司（甲方）</div></div><div class="fld"><label>联系人</label><div class="val ro">李示例</div></div><div class="fld"><label>负责销售</label><div class="val ro">招商主管甲</div></div></div><div class="hint">客户信息区从线索带入，不可编辑。</div></div><div class="state" data-state="save-fail"><div class="big">保存失败</div><div>网络异常：请求超时（虚构）。本次修改未落库，请重试。</div><div style="margin-top:16px"><span class="btn">重试保存</span></div></div></div><div class="side"><div class="panel"><h3>右侧实时预览（PDF 版式）</h3><div class="pdf" data-pdf="1"><h4>报 价 单</h4><div class="kv">客户：虚构示例科技有限公司（甲方） ｜ 联系人：李示例 ｜ 有效期：15 天</div><table><thead><tr><th>产品</th><th>房源</th><th>数量</th><th>单位</th><th>租期</th><th>成交单价</th><th>小计</th></tr></thead><tbody><tr><td colspan="6">首期应付</td><td class="num">0.00</td></tr></tbody></table><div class="kv" style="margin-top:8px">目录总价 0.00 ／ 折扣总额 0.00 ／ 物业费 0.00 ／ 押金 0 个月</div></div></div></div></div>
+<script>window.__DATA__ = {"frame":"savefail"};</script>
+<script>
+
+</script>
+</body></html>

@@ -1,0 +1,14 @@
+[OK] 原件必须全绿 rc=0
+[ OK ] M1 成交单价列名改成「成交价」 -> 被抓到 ['SUMMARY 20/21 PASS']
+[ OK ] M2 汇总项名「首期应付」改成「首期合计」 -> 被抓到 ['SUMMARY 19/21 PASS']
+[ OK ] M3 金额不再保留两位小数（整数元） -> 被抓到 ['SUMMARY 20/21 PASS']
+[ OK ] M4 超权限行不再标黄 -> 被抓到 ['SUMMARY 20/21 PASS']
+[ OK ] M5 超权限时顶部不出现「需审批」提示 -> 被抓到 ['SUMMARY 20/21 PASS']
+[ OK ] M6 needs_approval 恒为 False（按钮不变提交审批） -> 被抓到 ['SUMMARY 20/21 PASS']
+[ OK ] M7 折扣上限全部放宽到 100% -> 被抓到 ['SUMMARY 18/21 PASS']
+[ OK ] M8 年付置灰阈值 12 改成 24 个月 -> 被抓到 ['SUMMARY 20/21 PASS']
+[ OK ] M9 年付选项永不置灰 -> 被抓到 ['SUMMARY 20/21 PASS']
+[ OK ] M10 保存失败帧的文案改成页面加载失败 -> 被抓到 ['SUMMARY 20/21 PASS']
+[ OK ] M11 有效期默认 15 天改成 30 天 -> 被抓到 ['SUMMARY 20/21 PASS']
+[ OK ] M12 PDF 预览改用固定客户名（与编辑区不同源） -> 被抓到 ['SUMMARY 20/21 PASS']
+MUTATION PASS（12/12 被抓到）

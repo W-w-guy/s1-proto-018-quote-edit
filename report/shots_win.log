@@ -1,0 +1,9 @@
+# shots @ win (rc=0)
+SHOT 01_edit_main           62260 bytes
+SHOT 02_over_limit_warn     62753 bytes
+SHOT 03_annual_disabled     64726 bytes
+SHOT 04_state_no_listing    42588 bytes
+SHOT 05_state_locked        44075 bytes
+SHOT 06_state_no_rule       45637 bytes
+SHOT 07_state_save_fail     44546 bytes
+SHOTS 7/7

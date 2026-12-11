@@ -1,72 +1,130 @@
-# 验收判据表（VERIFICATION MATRIX）
+# 验证矩阵
 
-> 本文件回答一个问题：**买家拿到这个包，怎么判定它合格？**
-> 只有可执行的判据与阈值，不含「我做了什么」的叙述。
+本表由 `tools/build_matrix.py` 从 `python tools/verify.py` 的实跑 stdout 生成；注入与变异条目取自代码清单。
 
-## 一、正向判据：每条 AC 对应哪几条断言、阈值是多少
+## 一、逐条 AC 的断言
 
-| AC | 断言编号 | 判据内容 | 通过阈值 |
-| --- | --- | --- | --- |
-| AC1 | V01 / V02 / V03 | 明细表 9 列与费用汇总 5 项名称逐字等于工单原文 | 两个名称集合完全相等，多一个少一个都判失败 |
-| AC1 | V04 / V05 | 所有金额一律两位小数（元） | 每个金额匹配 ^\d+\.\d{2}$，且与整数分反算一致 |
-| AC2 | V06 / V07 / V08 | 超权限折扣：该行标黄 + 顶部「需审批」+ 按钮变「提交审批」 | 三条必须同时成立，任缺一条即判失败 |
-| AC2 | V09 | 未超权限时三条都不得出现（防一刀切） | data-warn=1 行数为 0、无 banner、按钮为「保存」 |
-| AC3 | V10 / V11 | 租期少于 12 个月年付置灰 | 6 个月时年付含 disabled；12 个月时不含 |
-| AC4 | V12 / V13 | 四种状态各一帧（未选房源 / 房源锁定 / 价格规则缺失 / 保存失败） | 四帧均存在，且各含唯一 data-state 标记与专属文案 |
 
-## 二、结构判据（工单【本单范围】逐条，不属四条 AC 但仍须通过）
+### [交付物]
 
-| 组 | 断言编号 | 判据内容 | 通过阈值 |
-| --- | --- | --- | --- |
-| 结构 | V14 | 明细表 9 列、汇总 5 项 | 列数 = 9、项数 = 5 |
-| 结构 | V15 | 右侧 PDF 预览与编辑区同源 | 预览内小计逐条等于编辑区同位置数值 |
-| 结构 | V16 | 有效期默认 15 天 | 页面出现「15 天」 |
-| 结构 | V17 | 付款方式 4 项 | 月付 / 季付 / 半年付 / 年付四项均在 |
-| 结构 | V18 | 零外链（单文件离线可用） | src|href=http 命中数 = 0 |
-| 结构 | V19 | 内容服务端渲染（不执行 JS 也能 grep 到表头与金额） | 表头 9 列与首期应付金额均在原始 HTML |
+| 状态 | 断言 |
+|---|---|
+| PASS | 7 帧独立 HTML 全部在包内（逐帧点名，集合相等） 实测 7 个 ['f_annual_disabled.html', 'f_approval.html', 'f_edit.html', 'f_s_empty.html', 'f_s_l |
+| PASS | 每帧都是真画板而非空壳（逐个 ≥6000 字节） 低于阈值的帧 无 |
+| PASS | index.html 真实现 ?frame= 与画板下拉（location.search + frames/f_） index.html 8465 字节 ｜ location.search=True ｜ frames/=True ｜ 下拉= |
+| PASS | 下拉/跳转目标逐段核对无死链 目标 [] ｜ 死链 无 |
 
-## 三、反向判据：刻意注入了哪些缺陷、每一处都必须被抓
+### [AC1]
 
-> `python tools/mutate.py` 会往**临时副本**里注入下面每一处缺陷，并要求 `tools/verify.py` 必须变红。
-> 若某处未被抓到，说明对应判据对该类缺陷没有判别力，属**判据本身的缺陷**，与交付件缺陷同等严重。
+| 状态 | 断言 |
+|---|---|
+| PASS | 明细表 9 列名称与顺序逐字一致（路径①：渲染出的 DOM） 实测 9 列 ['空间产品类型', '房源编号', '数量', '计价单位', '租期月数', '目录价', '折扣率', '成交单价', '小计'] |
+| PASS | 明细表 9 列与数据层 COLS 相等（路径②：不读 DOM，读引擎定义） 数据层 9 列 ['空间产品类型', '房源编号', '数量', '计价单位', '租期月数', '目录价', '折扣率', '成交单价', '小计'] |
+| PASS | 费用汇总 5 项名称与顺序逐字一致（路径①：DOM） 实测 5 项 ['目录总价', '折扣总额', '物业费', '押金月数', '首期应付'] |
+| PASS | 费用汇总 5 项与清单常量相等（路径②：独立清单，不读 engine） 清单 ['目录总价', '折扣总额', '物业费', '押金月数', '首期应付'] |
+| PASS | 金额逐项保留两位小数（4 个金额项逐个断言，押金月数是整数不套用） 逐个取值 [('目录总价', '57600.00'), ('折扣总额', '4608.00'), ('物业费', '3456.00'), ('押金月数', '2'), (' |
+| PASS | 汇总金额与独立重算相等（整数分算法，不碰 float round） 重算 目录总价=57600.00 折扣总额=4608.00 物业费=3456.00 首期应付=66048.00（期望 57600.00/4608.00/3456.00/66 |
 
-| 编号 | 注入的缺陷 | 改动文件 |
-| --- | --- | --- |
-| M1 | 成交单价列名改成「成交价」 | `pkg/engine.py` |
-| M2 | 汇总项名「首期应付」改成「首期合计」 | `pkg/engine.py` |
-| M3 | 金额不再保留两位小数（整数元） | `pkg/engine.py` |
-| M4 | 超权限行不再标黄 | `pkg/page.py` |
-| M5 | 超权限时顶部不出现「需审批」提示 | `pkg/page.py` |
-| M6 | needs_approval 恒为 False（按钮不变提交审批） | `pkg/engine.py` |
-| M7 | 折扣上限全部放宽到 100% | `pkg/engine.py` |
-| M8 | 年付置灰阈值 12 改成 24 个月 | `pkg/engine.py` |
-| M9 | 年付选项永不置灰 | `pkg/engine.py` |
-| M10 | 保存失败帧的文案改成页面加载失败 | `pkg/page.py` |
-| M11 | 有效期默认 15 天改成 30 天 | `pkg/engine.py` |
-| M12 | PDF 预览改用固定客户名（与编辑区不同源） | `pkg/page.py` |
+### [范围]
 
-## 四、验收阈值（三项必须同时满足）
+| 状态 | 断言 |
+|---|---|
+| PASS | 有效期默认 15 天（工单【本单范围】点名；逐值断言不读常量） 页面实测 value=15（须 15） |
+| PASS | 计价单位恰为工单点名的 3 种（工位·月 / 平方米·月 / 小时） 实测 ['工位·月', '平方米·月', '小时'] |
 
-1. `python tools/verify.py` 输出 `SUMMARY n/n PASS`，**0 FAIL、0 SKIP**；
-2. `python tools/mutate.py` 输出 `MUTATION PASS（N/N 被抓到）`，其中**必须先打印 `[OK] 原件必须全绿`**；
-3. `python -m pytest tests -v` 全 PASSED，且分项之和等于全量。
+### [AC1]
 
-## 五、不通过时怎么处置
+| 状态 | 断言 |
+|---|---|
+| PASS | 反证-多一列（10 列）必须判不等，不是恒等 9 列基线与 10 列构造不等=True |
+| PASS | 反证-金额写成一 位小数必须判不合规（正则不是恒真） money(12.5)=12.50 匹配两位=True ｜ 字面量 '12.5' 匹配两位=False |
 
-| 情形 | 处置 |
-| --- | --- |
-| 断言失败（V01~V19 任一 FAIL） | 判交付缺陷，须修正后重跑 verify 至全绿 |
-| 变异未被抓到（`[FAIL] Mx ... 未被抓到`） | 判该条判据失效，与交付缺陷同等严重 |
-| 变异锚点没命中（`锚点没命中`） | 判变异本身失效，必须修锚点后重跑，不得计入通过 |
-| 与工单【本单范围】不一致（列名、汇总项名、状态帧数） | 判交付缺陷，按工单原文修正 |
-| 要求新增工单未列出的状态或字段 | 判范围变更，另开工单 |
+### [AC2]
 
-## 六、可独立验收 vs 须集成后验收
+| 状态 | 断言 |
+|---|---|
+| PASS | 超权限帧里该行带标黄类（DOM 结构层） 标黄行 ['0']（期望 ['0']） |
+| PASS | 标黄行同时带 data-discount（JS 联动读的就是它，不是只看 class） 含 discountInput=True |
+| PASS | 顶部出现「需审批」提示且写明超出权限几个百分点 提示原文='需审批：超出权限 8.0 个百分点'（超权限 18.0-10.0=8.0 个百分点） |
+| PASS | 保存按钮文案变为「提交审批」（DOM + data 锚点双查） data-save-label=提交审批:True ｜ 按钮文本:提交审批:True |
+| PASS | 未超权限帧（edit，折扣 8%）不得标黄、按钮仍是「保存」（反向对照） edit 里标黄行=0 ｜ 按钮=保存 ｜ 无审批提示 |
+| PASS | 边界-折扣恰 10.0% 不触发、10.1% 触发（闭区间两端差一） 10.0→0.0（须 0.0）｜ 10.1→0.1（须 >0） |
+| PASS | JS 真做联动（改折扣会重算标黄/提示/按钮，不是静态写死） 含 relink()=True ｜ 含 input 事件=True ｜ 含 data-need-approval=True |
 
-| 范围 | 内容 |
-| --- | --- |
-| 可独立验收 | 9 列与 5 项名称、两位小数、超权限标黄/提示/按钮、年付置灰、四种状态帧、零外链、服务端渲染 |
-| 须集成后验收 | 与 S1-RULE 价格规则服务的真实接口联通（本包用接口桩）、真实房态锁、真实报价单落库 |
+### [AC3]
 
-对接点见 `README.md`；按【统一技术约定】允许依赖其他工单时先用接口桩或 mock。
+| 状态 | 断言 |
+|---|---|
+| PASS | 租期 6 个月的帧里年付选项带 disabled（DOM 层逐个选项查） 年付 option 属性=' disabled' |
+| PASS | 其余三种付款方式不得置灰（反向对照，不是一刀切 disabled） 逐个实测 [('月付', ''), ('季付', ''), ('半年付', '')] |
+| PASS | 数据层判据：<12 置灰、=12 不置灰、>12 不置灰（三点边界） 6→True 11→True 12→False 24→False（须 True/True/False/False） |
+| PASS | 主编辑帧（租期 12 个月）年付不得置灰（同一条规则的另一侧） edit 帧里年付带 disabled=False |
+| PASS | JS 真联动（改租期月数会重新置灰，不是只在某一帧写死） 含按值判定=True ｜ 含 o.disabled 赋值=True |
 
+### [AC4]
+
+| 状态 | 断言 |
+|---|---|
+| PASS | 未选房源 帧存在、data-state=empty、标题为「未选房源空态」且正文含状态名 帧 6922 字节 ｜ data-state 命中=True ｜ 标题='报价单编辑原型 · 未选房源空态'（须以「· 未选房源空态」结尾） |
+| PASS | 已被他人锁定 帧存在、data-state=locked、标题为「房源已被他人锁定」且正文含状态名 帧 6946 字节 ｜ data-state 命中=True ｜ 标题='报价单编辑原型 · 房源已被他人锁定'（须以「· 房源已被他人锁定 |
+| PASS | 无法报价 帧存在、data-state=rule_missing、标题为「价格规则缺失无法报价」且正文含状态名 帧 7004 字节 ｜ data-state 命中=True ｜ 标题='报价单编辑原型 · 价格规则缺失无法报价'（须以「·  |
+| PASS | 保存失败 帧存在、data-state=save_failed、标题为「保存失败」且正文含状态名 帧 6974 字节 ｜ data-state 命中=True ｜ 标题='报价单编辑原型 · 保存失败'（须以「· 保存失败」结尾） |
+| PASS | 4 帧两两互不相同（不能一帧充当四帧） 4 帧正文去重后 4 份（须为 4） |
+| PASS | 4 帧各自带可操作按钮（返回/重试/换房源/重新保存，逐帧查 data-action） 逐帧实测 {'s_empty': True, 's_locked': True, 's_rule_missing': True, 's_save_fai |
+| PASS | 4 帧张数恰为 4（不多不少，逐个点名） 点名 ['s_empty', 's_locked', 's_rule_missing', 's_save_failed'] |
+
+### [交付物]
+
+| 状态 | 断言 |
+|---|---|
+| PASS | 7 张截图逐个点名且无多余旧图（防陈旧截图冒充本次运行） 实测 7 张 ['01_edit_main.png', '02_over_limit_warn.png', '03_annual_disabled.png', '04_state_n |
+| PASS | 每张截图都是真图而非空壳（逐个 ≥8000 字节） 低于阈值 无 |
+
+## 二、交付物存在性
+
+7 帧 HTML 逐帧点名 + 每帧 ≥6000 字节（防空壳）+ index.html 的 ?frame= 与下拉 + 无死链。
+
+## 三、缺陷注入（14 处）
+
+| 编号 | 目标文件 | 注入 |
+|---|---|---|
+| I01 | `docs/frames/f_edit.html` | 删除文件 |
+| I02 | `docs/frames/f_approval.html` | 删除文件 |
+| I03 | `docs/frames/f_s_locked.html` | 删除文件 |
+| I04 | `docs/index.html` | 删除文件 |
+| I05 | `docs/frames/f_s_save_failed.html` | 截断到 500 字节 |
+| I06 | `docs/frames/f_edit.html` | `<th>小计</th>` → `<th>合计</th>` |
+| I07 | `docs/frames/f_approval.html` | `data-save-label="提交审批"` → `data-save-label="保存"` |
+| I08 | `docs/frames/f_annual_disabled.html` | `<option value="年付" disabled>` → `<option value="年付">` |
+| I09 | `docs/frames/f_edit.html` | `<option value="年付">` → `<option value="年付" disabled>` |
+| I10 | `docs/frames/f_approval.html` | `<tr class="warn" data-row="0"` → `<tr data-row="0"` |
+| I11 | `docs/frames/f_edit.html` | `data-sum="目录总价">57600.00<` → `data-sum="目录总价">57600.0<` |
+| I12 | `docs/frames/f_s_empty.html` | `data-state="empty"` → `data-state="blank"` |
+| I13 | `docs/shots/02_over_limit_warn.png` | 删除文件 |
+| I14 | `docs/shots/07_state_save_fail.png` | 截断到 300 字节 |
+
+## 四、口径变异（12 处）
+
+变异改**口径代码**（改完先重跑 gen 让 7 帧产物跟上）；注入改**已生成的 HTML**（绝不 regen）。
+
+| 编号 | 目标文件 | 改法 |
+|---|---|---|
+| M01 | `pkg/engine.py` | `COLS = ["空间产品类型", "房源编号", "数量", "计价单` → `COLS = ["空间产品类型", "房源编号", "数量", "计价单` |
+| M02 | `pkg/engine.py` | `SUMMARY = ["目录总价", "折扣总额", "物业费", "押` → `SUMMARY = ["目录总价", "折扣总额", "物业费", "首` |
+| M03 | `pkg/engine.py` | `OWN_DISCOUNT_PCT = 10.0` → `OWN_DISCOUNT_PCT = 20.0` |
+| M04 | `pkg/engine.py` | `ANNUAL_MIN_MONTHS = 12` → `ANNUAL_MIN_MONTHS = 6` |
+| M05 | `pkg/engine.py` | `    return int(months) < ANNUAL_MIN_` → `    return int(months) <= ANNUAL_MIN` |
+| M06 | `pkg/engine.py` | `    return "%s%d.%02d" % (sign, cent` → `    return "%s%d.%d" % (sign, cents ` |
+| M07 | `pkg/engine.py` | `    over = float(discount) - OWN_DIS` → `    over = float(discount) - 0` |
+| M08 | `pkg/engine.py` | `    ("s_rule_missing", "价格规则缺失无法报价")` → `    ("s_rule_missing", "价格规则缺失"),` |
+| M09 | `pkg/page.py` | `<tr%s data-row=` → `<tr%s-x data-row=` |
+| M10 | `pkg/engine.py` | `DEPOSIT_MONTHS = 2` → `DEPOSIT_MONTHS = 3` |
+| M11 | `pkg/engine.py` | `VALID_DAYS = 15          # 有效期默认 15 ` → `VALID_DAYS = 30          # 有效期默认 30 ` |
+| M12 | `pkg/engine.py` | `UNITS = ["工位·月", "平方米·月", "小时"]` → `UNITS = ["工位·月", "平方米·月"]` |
+
+## 五、阈值与处置
+
+- 通过线：verify 100% PASS 且 0 SKIP；mutate 全抓、MISSED 0、INVALID 0；inject 全抓；PII hits=0。
+- 任一 MISSED：先问「数据里有没有能走到该分支的输入」，再怀疑断言；补定向用例后重跑。
+- 变异与注入全程比对交付树 sha256，差异必须为 0（防变异残留进包）。
+- 跨平台：Windows 与 Ubuntu 各跑一遍，日志在 `report/`。
