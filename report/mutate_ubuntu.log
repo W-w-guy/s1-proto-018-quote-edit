@@ -1,0 +1,24 @@
+[OK] 原件必须全绿：SUMMARY 53/53 PASS
+[CAUGHT] M01 -> 测试正确地变红了：[FAIL] [AC1] 明细表 9 列名称与顺序逐字一致（路径①：渲染出的 DOM） 实测 9 列 ['空间产品类型', '房源编号', '数量', '计价单位', '租期月数', '目录价', '折扣率', '成交价', '小计']
+[CAUGHT] M02 -> 测试正确地变红了：[FAIL] [AC1] 费用汇总 5 项名称与顺序逐字一致（路径①：DOM） 实测 4 项 ['目录总价', '折扣总额', '物业费', '首期应付']
+[CAUGHT] M03 -> 测试正确地变红了：[FAIL] [AC2] 超权限帧里该行带标黄类（DOM 结构层） 标黄行 []（期望 ['0']）
+[CAUGHT] M04 -> 测试正确地变红了：[FAIL] [AC3] 租期 6 个月的帧里年付选项带 disabled（DOM 层逐个选项查） 年付 option 属性=''
+[CAUGHT] M05 -> 测试正确地变红了：[FAIL] [AC3] 数据层判据：<12 置灰、=12 不置灰、>12 不置灰（三点边界） 6→True 11→True 12→True 24→False（须 True/True/False/False）
+[CAUGHT] M06 -> 测试正确地变红了：[FAIL] [AC1] 金额逐项保留两位小数（4 个金额项逐个断言，押金月数是整数不套用） 逐个取值 [('目录总价', '691200.0'), ('折扣总额', '36288.0'), ('物业费', '41472.0'), ('押金
+[CAUGHT] M07 -> 测试正确地变红了：[FAIL] [AC2] 超权限帧里该行带标黄类（DOM 结构层） 标黄行 ['0', '1']（期望 ['0']）
+[CAUGHT] M08 -> 测试正确地变红了：[FAIL] [AC4] 报错 帧存在、data-state=error、标题为「报错」且正文含状态名 帧 5591 字节 ｜ data-state 命中=True ｜ 标题结尾=False
+[CAUGHT] M09 -> 测试正确地变红了：[FAIL] [AC2] 超权限帧里该行带标黄类（DOM 结构层） 标黄行 []（期望 ['0']）
+[CAUGHT] M10 -> 测试正确地变红了：[FAIL] [AC1] 汇总金额与手算期望相等（整数分，默认 2 行明细） 重算 目录总价=691200.00 折扣总额=36288.00 物业费=41472.00 首期应付=753984.00（期望 691200.00/36288.00
+[CAUGHT] M11 -> 测试正确地变红了：[FAIL] [范围] 有效期默认 15 天且可修改（input[type=number] id=validDays，不是 readonly） validDays 命中=True ｜ 含 readonly=False
+[CAUGHT] M12 -> 测试正确地变红了：[FAIL] [范围] 计价单位 3 个选项与工单逐字一致（工位·月 / 平方米·月 / 小时） 逐项命中 {'工位·月': True, '平方米·月': True, '小时': False}
+[CAUGHT] M13 -> 测试正确地变红了：[FAIL] [范围] 空间产品类型 5 个选项与工单逐字一致（含整层、会议室套餐） 逐项命中（每行各 1 个，行数 2）{'开放工位': True, '固定工位': True, '独立办公室': True, '整层': False, '会
+[CAUGHT] M14 -> 测试正确地变红了：[FAIL] [AC1] 汇总金额与手算期望相等（整数分，默认 2 行明细） 重算 目录总价=691200.00 折扣总额=36288.00 物业费=55296.00 首期应付=748608.00（期望 691200.00/36288.00
+[CAUGHT] M15 -> 测试正确地变红了：[FAIL] [范围] 右侧 PDF 版式预览：布局是两列网格、aside#pdfSide 在 main#editor 之后、预览是纸面样式 两列网格=False ｜ aside 在 main 之后=True ｜ pdf-page=True
+[CAUGHT] M16 -> 测试正确地变红了：[FAIL] [AC2] 每行折扣率输入框（每行一个 input[data-f=discount]，共 2 个，第 1 行 id=discountInput，type=number 且非 readonly 非 disabled） 输入框个数
+[CAUGHT] M17 -> 测试正确地变红了：[FAIL] [范围] 明细表可增删行：有「增行」按钮 + 每行一个「删行」按钮（个数 == 行数 2） 增行按钮=True ｜ 删行按钮=0 个
+[CAUGHT] M18 -> 测试正确地变红了：[FAIL] [范围] 明细表可增删行：有「增行」按钮 + 每行一个「删行」按钮（个数 == 行数 2） 增行按钮=False ｜ 删行按钮=2 个
+[CAUGHT] M19 -> 测试正确地变红了：[FAIL] [范围] PDF 预览首屏就带默认 2 行明细与首期应付 734784.00（不执行 JS 也能 grep 到） data-pdf-rows=2:True ｜ data-pdf-first=734784.00:False
+[CAUGHT] M20 -> 测试正确地变红了：[FAIL] [AC1] 汇总金额与手算期望相等（整数分，默认 2 行明细） 重算 目录总价=691200.00 折扣总额=99648.00 物业费=41472.00 首期应付=671424.00（期望 691200.00/36288.00
+[CAUGHT] M21 -> 测试正确地变红了：[FAIL] [范围] 有效期默认 15 天且可修改（input[type=number] id=validDays，不是 readonly） validDays 命中=True ｜ 含 readonly=True
+[OK] 交付树只读校验 差异=0 []
+MUTATION SUMMARY  CAUGHT 21 / MISSED 0 / INVALID 0（共 21 条）
