@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>报价单编辑原型 · 报错</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0f172a;color:#e2e8f0;
+font:13px/1.55 -apple-system,"Segoe UI","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding:14px 18px 30px}
+h1{font-size:17px;margin:0 0 2px}.sub{color:#94a3b8;font-size:12px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:16px;align-items:start}
+.panel{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:12px}
+.ph{font-weight:600;font-size:13px;border-bottom:1px solid #334155;padding-bottom:6px;margin-bottom:10px}
+label{display:block;color:#94a3b8;font-size:11px;margin-bottom:3px}
+input,select,textarea{width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;
+border-radius:6px;padding:4px 6px;font-size:12px}
+input[readonly]{background:#111827;color:#94a3b8}
+output{display:inline-block;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid #334155;padding:5px 6px;text-align:left;vertical-align:top}
+th{color:#94a3b8;font-weight:500;background:#16213b;white-space:nowrap}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td select,td input{min-width:0}
+tr.warn td{background:#78350f}
+tr.warn td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
+.notice{border:1px solid #f59e0b;background:#451a03;color:#fde68a;border-radius:8px;padding:8px 12px;margin:0 0 10px;font-weight:600}
+.btn{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:6px 13px;cursor:pointer;font-size:12px}
+.btn.warn{background:#b45309}.btn[disabled]{background:#334155;color:#64748b;cursor:not-allowed}
+.btn.ghost{background:#334155}
+.del{background:#334155;color:#cbd5e1;border:0;border-radius:5px;padding:2px 6px;font-size:11px;cursor:pointer;margin-top:3px}
+.sum{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.sum .it{background:#16213b;border-radius:8px;padding:8px 10px}
+.sum .k{color:#94a3b8;font-size:11px}.sum .v{font-size:15px;font-variant-numeric:tabular-nums}
+.state{padding:34px;text-align:center;border:1px dashed #475569;border-radius:10px}
+.etitle{font-size:15px;font-weight:600;margin:6px 0}
+.scode{color:#f87171;font-weight:600}
+.tag{background:#334155;border-radius:999px;padding:2px 9px;font-size:11px}
+aside#pdfSide{position:sticky;top:10px}
+.pdf-page{background:#fff;color:#111827;border-radius:4px;padding:16px 16px 12px;
+box-shadow:0 6px 18px rgba(0,0,0,.45);font-family:Georgia,"Songti SC","SimSun",serif}
+.pdf-hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #111827;padding-bottom:6px}
+.pdf-t{font-size:19px;font-weight:700;letter-spacing:3px}
+.pdf-s{font-size:10px;color:#6b7280;letter-spacing:1px}
+.pdf-meta{font-size:11px;color:#374151;margin:8px 0 10px;line-height:1.7}
+.pdf-tbl{width:100%;border-collapse:collapse;font-size:10px}
+.pdf-tbl th,.pdf-tbl td{border-bottom:.5px solid #9ca3af;padding:3px 3px;text-align:left;color:#111827}
+.pdf-tbl th{background:#f3f4f6;font-weight:600}
+.pdf-tbl td.n,.pdf-tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pdf-tbl tr.warn td{background:#fef3c7}
+.pdf-sum{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px;font-size:10px}
+.pdf-sum .k{color:#6b7280}.pdf-sum .v{font-weight:700;font-size:11px;font-variant-numeric:tabular-nums}
+.pdf-ft{margin-top:10px;border-top:1px solid #d1d5db;padding-top:6px;font-size:9px;color:#6b7280}
+</style></head><body data-cur-frame="s_error" data-need-approval="0" data-rows="0"><div class="wrap">
+<h1>报价单编辑（SL-QUOTE-EDIT）</h1>
+<div class="sub">路径 /sales/quotes/{id}/edit ｜ 全部金额为虚构值 ｜ 示例空间一号站</div>
+<div class="bar"><span class="tag">画板索引</span><select id="frameJump" style="width:auto"><option value="edit">edit</option><option value="approval">approval</option><option value="annual_disabled">annual_disabled</option><option value="s_empty">s_empty</option><option value="s_locked">s_locked</option><option value="s_rule_missing">s_rule_missing</option><option value="s_save_failed">s_save_failed</option><option value="s_error" selected>s_error</option></select><span class="sub">index.html?frame=xxx 或本下拉可直达任一帧（断网可用）</span></div>
+<div id="noticeArea" data-notice-area="1"></div>
+<div class="panel"><div class="state" id="stateError" data-state="error"><div class="etitle">报错</div><div class="scode">E-QUOTE-500</div><div class="sub">报价单加载失败：服务暂时不可用（虚构错误码 E-QUOTE-500）。本页未展示任何报价金额，请稍后重试或返回列表。</div><p><button class="btn" data-action="重试">重试</button> <a class="sub" href="index.html">返回列表</a></p></div></div>
+</div>
+<script>
+function fb(){ return /\/frames\//.test(location.pathname) ? '' : 'frames/'; }
+function goFrame(f){
+  if(!f || !/^[a-z0-9_]+$/.test(f)) return;
+  location.href = fb() + 'f_' + f + '.html';
+}
+(function(){
+  var m = /[?&]frame=([a-z0-9_]+)/i.exec(location.search || '');
+  if(m){ location.replace(fb() + 'f_' + m[1].toLowerCase() + '.html'); }
+})();
+var fj = document.getElementById('frameJump');
+if(fj){ fj.addEventListener('change', function(){ goFrame(fj.value); }); }
+</script>
+</body></html>

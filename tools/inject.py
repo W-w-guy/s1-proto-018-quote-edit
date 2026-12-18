@@ -12,7 +12,7 @@ IGNORE = shutil.ignore_patterns("__pycache__", "*.zip", "report", ".pytest_cache
 INJECTIONS = [
     ("I01", "docs/frames/f_edit.html", "", "__DEL__"),
     ("I02", "docs/frames/f_approval.html", "", "__DEL__"),
-    ("I03", "docs/frames/f_s_locked.html", "", "__DEL__"),
+    ("I03", "docs/frames/f_s_error.html", "", "__DEL__"),
     ("I04", "docs/index.html", "", "__DEL__"),
     ("I05", "docs/frames/f_s_save_failed.html", "", "__TRUNC__:500"),
     ("I06", "docs/frames/f_edit.html", "<th>小计</th>", "<th>合计</th>"),
@@ -20,20 +20,37 @@ INJECTIONS = [
     ("I08", "docs/frames/f_annual_disabled.html", '<option value="年付" disabled>', '<option value="年付">'),
     ("I09", "docs/frames/f_edit.html", '<option value="年付">', '<option value="年付" disabled>'),
     ("I10", "docs/frames/f_approval.html", '<tr class="warn" data-row="0"', '<tr data-row="0"'),
-    ("I11", "docs/frames/f_edit.html", 'data-sum="目录总价">57600.00<', 'data-sum="目录总价">57600.0<'),
+    ("I11", "docs/frames/f_edit.html", 'class="v" data-sum="目录总价">691200.00<',
+     'class="v" data-sum="目录总价">691200.0<'),
     ("I12", "docs/frames/f_s_empty.html", 'data-state="empty"', 'data-state="blank"'),
     ("I13", "docs/shots/02_over_limit_warn.png", "", "__DEL__"),
     ("I14", "docs/shots/07_state_save_fail.png", "", "__TRUNC__:300"),
+    # --- 本轮新增：覆盖 9 点退回里新增的判据 ---
+    ("I15", "docs/frames/f_edit.html", 'id="discountInput"', 'id="discountBox"'),
+    ("I16", "docs/frames/f_edit.html", "grid-template-columns:minmax(0,1fr) 430px", "grid-template-columns:1fr"),
+    ("I17", "docs/frames/f_edit.html", 'data-action="增行"', 'data-action="加行"'),
+    ("I18", "docs/frames/f_edit.html", 'data-action="删行"', 'data-action="移除"'),
+    ("I19", "docs/frames/f_edit.html", '<option value="整层">整层</option>',
+     '<option value="整层X">整层X</option>'),
+    ("I20", "docs/frames/f_edit.html", 'id="validDays"', 'id="validDays" readonly'),
+    ("I21", "docs/index.html", '<option value="s_error">s_error</option>',
+     '<option value="s_none">s_none</option>'),
+    ("I22", "docs/shots/ac2_discount_approval.gif", "", "__DEL__"),
+    ("I23", "docs/frames/f_s_error.html", "E-QUOTE-500", "E-QUOTE-999"),
 ]
 
 
 def _sh(root):
     out = {}
+    skip_top = ("report", "docs/shots")
     for dp, dns, fns in os.walk(root):
         dns[:] = [d for d in dns if d not in ("__pycache__", "report", ".pytest_cache", ".git")]
         for fn in fns:
             p = os.path.join(dp, fn)
-            out[os.path.relpath(p, root).replace(os.sep, "/")] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+            rel = os.path.relpath(p, root).replace(os.sep, "/")
+            if rel.startswith(skip_top):
+                continue
+            out[rel] = hashlib.sha256(open(p, "rb").read()).hexdigest()
     return out
 
 

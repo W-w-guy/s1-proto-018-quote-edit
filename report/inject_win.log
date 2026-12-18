@@ -1,18 +1,26 @@
-# inject @ win (rc=0)
-[OK] 原件必须全绿：SUMMARY 35/35 PASS
-[CAUGHT] I01 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [交付物] 7 帧独立 HTML 全部在包内（逐帧点名，集合相等） 实测 6 个 ['f_annual_disabled.html', 'f_approval.html', 'f_s_empty.html'
-[CAUGHT] I02 docs/frames/f_approval.html -> 测试正确地变红了：[FAIL] [交付物] 7 帧独立 HTML 全部在包内（逐帧点名，集合相等） 实测 6 个 ['f_annual_disabled.html', 'f_edit.html', 'f_s_empty.html', 'f
-[CAUGHT] I03 docs/frames/f_s_locked.html -> 测试正确地变红了：[FAIL] [交付物] 7 帧独立 HTML 全部在包内（逐帧点名，集合相等） 实测 6 个 ['f_annual_disabled.html', 'f_approval.html', 'f_edit.html', '
-[CAUGHT] I04 docs/index.html -> 测试正确地变红了：[FAIL] [交付物] index.html 真实现 ?frame= 与画板下拉（location.search + frames/f_） index.html 0 字节 ｜ location.search=False
-[CAUGHT] I05 docs/frames/f_s_save_failed.html -> 测试正确地变红了：[FAIL] [交付物] 每帧都是真画板而非空壳（逐个 ≥6000 字节） 低于阈值的帧 [('f_s_save_failed.html', 500)]
+[OK] 原件必须全绿：SUMMARY 53/53 PASS
+[CAUGHT] I01 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [交付物] 8 帧独立 HTML 全部在包内（逐帧点名，集合相等） 实测 7 个 ['f_annual_disabled.html', 'f_approval.html', 'f_s_empty.html'
+[CAUGHT] I02 docs/frames/f_approval.html -> 测试正确地变红了：[FAIL] [交付物] 8 帧独立 HTML 全部在包内（逐帧点名，集合相等） 实测 7 个 ['f_annual_disabled.html', 'f_edit.html', 'f_s_empty.html', 'f
+[CAUGHT] I03 docs/frames/f_s_error.html -> 测试正确地变红了：[FAIL] [交付物] 8 帧独立 HTML 全部在包内（逐帧点名，集合相等） 实测 7 个 ['f_annual_disabled.html', 'f_approval.html', 'f_edit.html', '
+[CAUGHT] I04 docs/index.html -> 测试正确地变红了：[FAIL] [交付物] index.html 真实现 ?frame= 与画板下拉（location.search + frames/f_ + frameJump） index.html 0 字节 ｜ location.
+[CAUGHT] I05 docs/frames/f_s_save_failed.html -> 测试正确地变红了：[FAIL] [交付物] 每帧都是真画板而非空壳（逐个 ≥4000 字节） 低于阈值的帧 [('f_s_save_failed.html', 500)] ｜ 最小帧 500 字节
 [CAUGHT] I06 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [AC1] 明细表 9 列名称与顺序逐字一致（路径①：渲染出的 DOM） 实测 9 列 ['空间产品类型', '房源编号', '数量', '计价单位', '租期月数', '目录价', '折扣率', '成交单
 [CAUGHT] I07 docs/frames/f_approval.html -> 测试正确地变红了：[FAIL] [AC2] 保存按钮文案变为「提交审批」（DOM + data 锚点双查） data-save-label=提交审批:False ｜ 按钮文本:提交审批:True
 [CAUGHT] I08 docs/frames/f_annual_disabled.html -> 测试正确地变红了：[FAIL] [AC3] 租期 6 个月的帧里年付选项带 disabled（DOM 层逐个选项查） 年付 option 属性=''
-[CAUGHT] I09 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [AC3] 主编辑帧（租期 12 个月）年付不得置灰（同一条规则的另一侧） edit 帧里年付带 disabled=True
+[CAUGHT] I09 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [AC3] 主编辑帧（最短租期 12 个月）年付不得置灰（同一条规则的另一侧） edit 帧里年付带 disabled=True
 [CAUGHT] I10 docs/frames/f_approval.html -> 测试正确地变红了：[FAIL] [AC2] 超权限帧里该行带标黄类（DOM 结构层） 标黄行 []（期望 ['0']）
-[CAUGHT] I11 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [AC1] 金额逐项保留两位小数（4 个金额项逐个断言，押金月数是整数不套用） 逐个取值 [('目录总价', '57600.0'), ('折扣总额', '4608.00'), ('物业费', '3456.0
-[CAUGHT] I12 docs/frames/f_s_empty.html -> 测试正确地变红了：[FAIL] [AC4] 未选房源 帧存在、data-state=empty、标题为「未选房源空态」且正文含状态名 帧 6922 字节 ｜ data-state 命中=False ｜ 标题='报价单编辑原型 · 未选房源
-[CAUGHT] I13 docs/shots/02_over_limit_warn.png -> 测试正确地变红了：[FAIL] [交付物] 7 张截图逐个点名且无多余旧图（防陈旧截图冒充本次运行） 实测 6 张 ['01_edit_main.png', '03_annual_disabled.png', '04_state_no_l
-[CAUGHT] I14 docs/shots/07_state_save_fail.png -> 测试正确地变红了：[FAIL] [交付物] 每张截图都是真图而非空壳（逐个 ≥8000 字节） 低于阈值 [('07_state_save_fail.png', 300)]
+[CAUGHT] I11 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [AC1] 金额逐项保留两位小数（4 个金额项逐个断言，押金月数是整数不套用） 逐个取值 [('目录总价', '691200.0'), ('折扣总额', '36288.00'), ('物业费', '4147
+[CAUGHT] I12 docs/frames/f_s_empty.html -> 测试正确地变红了：[FAIL] [AC4] 未选房源空态 帧存在、data-state=empty、标题为「未选房源空态」且正文含状态名 帧 5577 字节 ｜ data-state 命中=False ｜ 标题结尾=True
+[CAUGHT] I13 docs/shots/02_over_limit_warn.png -> 测试正确地变红了：[FAIL] [交付物] 8 张截图 + 1 段 GIF 逐个点名且无多余旧图（防陈旧截图冒充本次运行） 实测 8 个 ['01_edit_main.png', '03_annual_disabled.png', '04
+[CAUGHT] I14 docs/shots/07_state_save_fail.png -> 测试正确地变红了：[FAIL] [交付物] 每张截图都是真图而非空壳（逐个 ≥8000 字节） 低于阈值 [('07_state_save_fail.png', 300)] ｜ 最小 300 字节
+[CAUGHT] I15 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [AC2] 每行折扣率输入框（每行一个 input[data-f=discount]，共 2 个，第 1 行 id=discountInput，type=number 且非 readonly 非 disab
+[CAUGHT] I16 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [范围] 右侧 PDF 版式预览：布局是两列网格、aside#pdfSide 在 main#editor 之后、预览是纸面样式 两列网格=False ｜ aside 在 main 之后=True ｜ pdf
+[CAUGHT] I17 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [范围] 明细表可增删行：有「增行」按钮 + 每行一个「删行」按钮（个数 == 行数 2） 增行按钮=False ｜ 删行按钮=2 个
+[CAUGHT] I18 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [范围] 明细表可增删行：有「增行」按钮 + 每行一个「删行」按钮（个数 == 行数 2） 增行按钮=True ｜ 删行按钮=1 个
+[CAUGHT] I19 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [范围] 空间产品类型 5 个选项与工单逐字一致（含整层、会议室套餐） 逐项命中（每行各 1 个，行数 2）{'开放工位': True, '固定工位': True, '独立办公室': True, '整层':
+[CAUGHT] I20 docs/frames/f_edit.html -> 测试正确地变红了：[FAIL] [范围] 有效期默认 15 天且可修改（input[type=number] id=validDays，不是 readonly） validDays 命中=True ｜ 含 readonly=True
+[CAUGHT] I21 docs/index.html -> 测试正确地变红了：[FAIL] [交付物] 画板索引下拉列全 8 帧（逐帧点名，含 s_error） 下拉选项 ['edit', 'approval', 'annual_disabled', 's_empty', 's_locked', 
+[CAUGHT] I22 docs/shots/ac2_discount_approval.gif -> 测试正确地变红了：[FAIL] [AC2] AC2 录屏 ac2_discount_approval.gif 是真 GIF 且至少 4 帧（初始→超权限→需审批→回退） 字节=0 帧数=0 头=b''
+[CAUGHT] I23 docs/frames/f_s_error.html -> 测试正确地变红了：[FAIL] [AC4] 报错帧带错误码 E-QUOTE-500 与重试入口，且能从画板索引到达 E-QUOTE-500 出现 1 次（须 2）｜ 含重试按钮=True ｜ 索引可选=True
 [OK] 交付树只读校验 差异=0 []
-INJECT SUMMARY  抓到 14/14，未抓 0，失效 0
+INJECT SUMMARY  抓到 23/23，未抓 0，失效 0

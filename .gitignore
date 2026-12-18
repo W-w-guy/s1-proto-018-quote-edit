@@ -1,3 +1,9 @@
+_*
+!__init__.py
+!**/__init__.py
+!**/__main__.py
 __pycache__/
-*.pyc
 .pytest_cache/
+*.pyc
+*.zip
+!dist/proto3150.zip

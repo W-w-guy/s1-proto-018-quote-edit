@@ -1,3 +1,37 @@
-# pytest @ win (rc=0)
-....................                                                     [100%]
-20 passed in 0.40s
+============================= test session starts =============================
+collecting ... collected 32 items
+
+tests/test_proto.py::test_approval_frame_structure PASSED                [  3%]
+tests/test_proto.py::test_over_permission_boundary[8.0-0.0] PASSED       [  6%]
+tests/test_proto.py::test_error_frame_in_index_dropdown PASSED           [  9%]
+tests/test_proto.py::test_annual_frame_only_year_disabled PASSED         [ 12%]
+tests/test_proto.py::test_over_permission_boundary[18.0-8.0] PASSED      [ 15%]
+tests/test_proto.py::test_state_frames[f_s_save_failed.html-save_failed] PASSED [ 18%]
+tests/test_proto.py::test_every_row_has_discount_input PASSED            [ 21%]
+tests/test_proto.py::test_edit_frame_not_in_approval PASSED              [ 25%]
+tests/test_proto.py::test_state_frames[f_s_empty.html-empty] PASSED      [ 28%]
+tests/test_proto.py::test_over_permission_boundary[10.0-0.0] PASSED      [ 31%]
+tests/test_proto.py::test_state_frames[f_s_rule_missing.html-rule_missing] PASSED [ 34%]
+tests/test_proto.py::test_annual_boundary[11-True] PASSED                [ 37%]
+tests/test_proto.py::test_amounts_two_decimals PASSED                    [ 40%]
+tests/test_proto.py::test_valid_days_editable_default_15 PASSED          [ 43%]
+tests/test_proto.py::test_right_side_pdf_preview_layout PASSED           [ 46%]
+tests/test_proto.py::test_state_frames_all_distinct PASSED               [ 50%]
+tests/test_proto.py::test_deal_unit_half_up PASSED                       [ 53%]
+tests/test_proto.py::test_annual_boundary[24-False] PASSED               [ 56%]
+tests/test_proto.py::test_product_type_and_unit_options PASSED           [ 59%]
+tests/test_proto.py::test_annual_boundary[6-True] PASSED                 [ 62%]
+tests/test_proto.py::test_annual_boundary[12-False] PASSED               [ 65%]
+tests/test_proto.py::test_five_summary_items_exact PASSED                [ 68%]
+tests/test_proto.py::test_compute_matches_hand_calc PASSED               [ 71%]
+tests/test_proto.py::test_state_frames[f_s_error.html-error] PASSED      [ 75%]
+tests/test_proto.py::test_listing_selector_from_room_state PASSED        [ 78%]
+tests/test_proto.py::test_nine_columns_exact PASSED                      [ 81%]
+tests/test_proto.py::test_list_price_is_readonly_output PASSED           [ 84%]
+tests/test_proto.py::test_state_frames[f_s_locked.html-locked] PASSED    [ 87%]
+tests/test_proto.py::test_docs_match_prototype PASSED                    [ 90%]
+tests/test_proto.py::test_add_and_delete_row_controls PASSED             [ 93%]
+tests/test_proto.py::test_over_permission_boundary[10.1-0.1] PASSED      [ 96%]
+tests/test_proto.py::test_gif_recording_exists PASSED                    [100%]
+
+============================= 32 passed in 0.40s ==============================

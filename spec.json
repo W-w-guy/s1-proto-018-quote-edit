@@ -12,18 +12,21 @@
     "[PASS] [AC1] 费用汇总 5 项名称与顺序逐字一致",
     "[PASS] [AC1] 金额逐项保留两位小数"
    ],
-   "cmd": "cd s1-proto-018-quote-edit && python tools/verify.py 2>&1 | grep \"\\[AC1\\]\""
+   "cmd": "cd s1-proto-018-quote-edit && python tools/verify.py 2>&1 | grep \"\\[AC1\\]\"",
+   "how": "明细表 9 列与费用汇总 5 项名称与本单一致，金额保留两位小数 —— 两条独立验证路径：路径一从 docs/frames/f_edit.html 的 thead 与 data-sum 节点取；路径二读 pkg/engine.py 的 COLS/SUMMARY 常量与手写清单 WANT_COLS/WANT_SUM 比对，并用整数分独立重算 5 项汇总。逐对象：9 列逐列、5 项逐项比较；4 个金额项逐个匹配 ^-?\\d+\\.\\d{2}$（押金月数是整数不套用）。边界：默认 2 行明细的目录总价 691200.00、折扣总额 36288.00、物业费 41472.00、首期应付 734784.00 全部写死为字面量。反证：多一列表头必须判不等、金额 '12.5' 必须判不合规；变异 M01 改列名、M02 删汇总项、M06 去掉两位小数、M10/M14 改押金月数或物业费率，均实测变红。"
   },
   {
    "n": 2,
    "text": "输入超权限折扣后该行标黄、顶部出现「需审批」提示、按钮变为「提交审批」（附录屏）",
    "prefixes": [
+    "[PASS] [AC2] 每行折扣率输入框",
     "[PASS] [AC2] 超权限帧里该行带标黄类",
     "[PASS] [AC2] 顶部出现",
     "[PASS] [AC2] 保存按钮文案",
-    "[交付物] 7 张截图逐个点名"
+    "[PASS] [AC2] AC2 录屏"
    ],
-   "cmd": "cd s1-proto-018-quote-edit && python tools/verify.py 2>&1 | grep \"\\[AC2\\]\""
+   "cmd": "cd s1-proto-018-quote-edit && python tools/verify.py 2>&1 | grep \"\\[AC2\\]\"",
+   "how": "输入超权限折扣后该行标黄、顶部出现「需审批」提示、按钮变为「提交审批」（附录屏） —— 两条独立验证路径：路径一读 docs/frames/f_approval.html 的 tr.warn、#approvalNotice、data-save-label；路径二看真浏览器 e2e（docs/e2e_report.txt，E03/E04/E05/E06）在 f_edit.html 里把 #discountInput 填成 18、10.0、10.1、8 之后读到的实际 DOM 状态。逐对象：2 行折扣率输入框逐个断言 type=number 且非 readonly 非 disabled。边界：恰好 10.0% 不触发、10.1% 触发（提示「超出权限 0.1 个百分点」）。反证：改回 8% 必须三者全部回退；变异 M03 把权限改 20%、M16 删掉 #discountInput，注入 I10 去掉标黄类、I15 改输入框 id，均实测变红。录屏 docs/shots/ac2_discount_approval.gif（5 帧，GIF89a）。"
   },
   {
    "n": 3,
@@ -32,24 +35,31 @@
     "[PASS] [AC3] 租期 6 个月的帧里年付选项带 disabled",
     "[PASS] [AC3] 其余三种付款方式不得置灰"
    ],
-   "cmd": "cd s1-proto-018-quote-edit && python tools/verify.py 2>&1 | grep \"\\[AC3\\]\""
+   "cmd": "cd s1-proto-018-quote-edit && python tools/verify.py 2>&1 | grep \"\\[AC3\\]\"",
+   "how": "租期少于 12 个月时年付选项置灰（截图） —— 两条独立验证路径：路径一读 docs/frames/f_annual_disabled.html 的 option[value=年付] 属性；路径二用真浏览器 e2e E13/E14 在 f_edit.html 里把租期改成 6 与 12 后读 option.disabled。逐对象：4 个付款方式选项逐个断言（其余三种不得置灰）。边界：<12 置灰、=12 不置灰、>12 不置灰三点都测。反证：主编辑帧（最短租期 12 个月）年付不得置灰；变异 M04 阈值改 6、M05 < 改 <=，注入 I08/I09 改两侧选择，均实测变红。截图 docs/shots/03_annual_disabled.png。"
   },
   {
    "n": 4,
    "text": "未选房源、房源被锁定、价格规则缺失、保存失败 4 种状态各有一帧画板",
    "prefixes": [
     "[PASS] [AC4] 未选房源",
-    "[PASS] [AC4] 已被他人锁定",
-    "[PASS] [AC4] 无法报价",
-    "[PASS] [AC4] 保存失败"
+    "[PASS] [AC4] 房源已被他人锁定",
+    "[PASS] [AC4] 价格规则缺失无法报价",
+    "[PASS] [AC4] 保存失败",
+    "[PASS] [AC4] 报错"
    ],
-   "cmd": "cd s1-proto-018-quote-edit && python tools/verify.py 2>&1 | grep \"\\[AC4\\]\""
+   "cmd": "cd s1-proto-018-quote-edit && python tools/verify.py 2>&1 | grep \"\\[AC4\\]\"",
+   "how": "未选房源、房源被锁定、价格规则缺失、保存失败 4 种状态各有一帧画板（本轮补第 5 帧「报错」） —— 两条独立验证路径：路径一逐帧读 docs/frames/f_s_*.html 的 data-state 与 <title>；路径二核对 docs/index.html 的 #frameJump 下拉选项与列表（8 帧全在索引里，含 s_error）。逐对象：5 帧逐帧断言 data-state 与标题，5 帧正文去重后必须恰为 5 份。边界：报错帧必须带错误码 E-QUOTE-500（出现 2 次）与重试入口。反证：变异 M08 改报错帧标题、注入 I03 删掉 f_s_error.html、I12 改 data-state、I21 从索引下拉里拿掉 s_error，均实测变红。"
   }
  ],
  "deliverables": [
-  "docs/index.html",
-  "docs/frames/f_*.html（7 帧）",
-  "docs/INTERACTION.md",
-  "docs/VERIFICATION_MATRIX.md"
+  "docs/index.html（可点击原型：左编辑区 + 右侧 PDF 版式预览，增删行/折扣联动/年度置灰全部可点）",
+  "docs/frames/f_*.html（8 帧：edit / approval / annual_disabled / s_empty / s_locked / s_rule_missing / s_save_failed / s_error）",
+  "docs/shots/*.png（8 张真实浏览器截图）+ docs/shots/ac2_discount_approval.gif（AC2 录屏）",
+  "docs/INTERACTION.md（交互说明，触发→效果）",
+  "docs/quote_edit.md（明细与金额期望表，数字由引擎现算）",
+  "docs/VERIFICATION_MATRIX.md（验收矩阵，由 verify 实跑输出生成）",
+  "docs/e2e_report.txt（真实浏览器 e2e 断言记录 21 条）",
+  "report/（verify / mutate / inject / pytest / e2e / pii 双平台日志）"
  ]
 }

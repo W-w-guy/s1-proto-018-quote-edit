@@ -1,0 +1,24 @@
+E2E 真实浏览器（playwright + Edge/Chromium 无头）运行记录
+被断言对象：docs/frames/*.html（8 帧）；截图与录屏由 tools/shots.py 产出
+[PASS] E01 首屏 2 行明细 + 9 列 + 汇总 5 项由引擎同源渲染 ｜ 行数=2 表头列数=9 汇总=['691200.00', '36288.00', '41472.00', '2', '734784.00']
+[PASS] E02 预览区在编辑区右侧（bbox 左边界 > 编辑区右边界）且是 PDF 纸面版式 ｜ 编辑区 [18..1096] 预览区左边界=1112 宽=430 布局宽=1524 ｜ pdf-page=1
+[PASS] E03 AC2 折扣填 18 后：第 1 行标黄 + 顶部「需审批：超出权限 8.0 个百分点」+ 按钮变「提交审批」 ｜ warn=[True, False] notice='需审批：超出权限 8.0 个百分点' btn='提交审批' label='提交审批' need='1'
+[PASS] E03b 超权限后金额同步重算（折扣总额 36288.00→42048.00、首期应付 734784.00→729024.00、PDF 预览同步） ｜ 折扣总额=42048.00 首期应付=729024.00 pdf=729024.00
+[PASS] E03c 提示位于页面顶部（noticeArea 在 layout 之前，DOM 顺序在前） ｜ approvalNotice 在 layout 之前
+[PASS] E04 边界：折扣恰 10.0% 不触发（无标黄/无提示/按钮仍是保存） ｜ warn=[False, False] notice=None btn='保存'
+[PASS] E05 边界：10.1% 触发（超出 0.1 个百分点） ｜ warn=[True, False] notice='需审批：超出权限 0.1 个百分点' over='0.1'
+[PASS] E06 改回 8% → 标黄与提示消失、按钮恢复「保存」、金额回到 734784.00 ｜ warn=[False, False] notice=None btn='保存' 首期应付=734784.00
+[PASS] E07 点「+ 增加一行」后明细 2→3 行，目录总价 691200.00→748800.00，PDF 预览行数同步 ｜ rows=3 目录总价=748800.00 pdfrows=3
+[PASS] E08 点第 3 行「删除」后 3→2 行，目录总价回到 691200.00 ｜ rows=2 目录总价=691200.00
+[PASS] E09 改房源编号为 FANG-DEMO-003 → 产品类型「独立办公室」/计价单位「平方米·月」/目录价 95.00 自动带出，首期应付 788488.00 ｜ 实测=['独立办公室', '平方米·月', '95.00', '788488.00']
+[PASS] E10 房源下拉取自房态 5 条，被锁定与价格规则缺失的两条 disabled ｜ 逐项=['FANG-DEMO-001:ok', 'FANG-DEMO-002:disabled', 'FANG-DEMO-003:ok', 'FANG-DEMO-004:ok', 'FANG-DEMO-005:disabled']
+[PASS] E11 空间产品类型 5 个选项、计价单位 3 个选项与工单点名逐字一致（含整层/会议室套餐/平方米·月） ｜ 产品类型=['开放工位', '固定工位', '独立办公室', '整层', '会议室套餐'] 计价单位=['工位·月', '平方米·月', '小时']
+[PASS] E12 改第 1 行数量 4→8：首期应付 734784.00→794432.00 且与右侧 PDF 预览 data-pdf-first 相等 ｜ 汇总=794432.00 pdf=794432.00
+[PASS] E13 AC3 把租期改到 6 个月：年付 option 变 disabled，其余三种仍可选 ｜ 年付 disabled=True 其余可选=True
+[PASS] E14 AC3 改回 12 个月：年付恢复可选（同一条规则的另一侧） ｜ 年付 disabled=False
+[PASS] E15 有效期输入框默认 15 天且可修改（不是 readonly） ｜ 实测 value/readOnly/disabled/type=['15', False, False, 'number']
+[PASS] E16 把有效期改成 20 → body[data-valid-days]=20 且 PDF 预览页眉出现「有效期：20 天」 ｜ data-valid-days=20 预览含20天=True
+[PASS] E17 目录价列是不可编辑的 output（没有 input/select，价格规则带出不可手改） ｜ 标签=OUTPUT 子输入数=0
+[PASS] E18 8 帧都在包内、画板索引下拉列全 8 帧（含 s_error），报错帧 data-state=error 且含 E-QUOTE-500 ｜ 索引选项=['edit', 'approval', 'annual_disabled', 's_empty', 's_locked', 's_rule_missing', 's_save_failed', 's_error'] ｜ 报错帧 data-state='error' ｜ 含 E-QUOTE-500=True
+[PASS] E19 全程无 JS 运行时报错（pageerror 计数 0） ｜ pageerror=[]
+E2E SUMMARY 21/21 PASS
